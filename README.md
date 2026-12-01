@@ -118,6 +118,7 @@ Estas regras já estão escritas nas skills:
 | Token de acesso da Meta (leitura ou gestão) | consultar os insights e, no modo gestor, alterar campanhas | Métricas, Variações e modo gestor |
 | Chromium via Playwright | renderizar artes e banners | Variações e Banners |
 | Capacidade de ler imagens | o agente conferir o PNG gerado | Variações e Banners |
+| (Opcional) assinatura ou API do Gemini | gerar a imagem de base dos criativos | Variações |
 | Acesso ao navegador ou à web | abrir a página de vendas e o checkout | Variações |
 
 Para instalar o Chromium do Playwright:
@@ -272,7 +273,17 @@ Qual anúncio gastou mais sem vender?
 
 **Formatos de arte:** 1080×1080 (1:1), 1080×1350 ou 1086×1448 (4:5) e 1080×1920 (9:16, stories e reels).
 
-**Por que as artes não saem de IA de imagem:** modelos de imagem costumam errar acentos e números. O texto é escrito em HTML e renderizado, então sai exato.
+**Por que o texto da arte não sai de IA de imagem:** modelos de imagem costumam errar acentos e números. O texto (título, preço, botão) é escrito em HTML e renderizado, então sai exato.
+
+> ### 💡 Dica: o agente também gera os criativos com o Gemini
+>
+> No meu gestor de tráfego, o agente roda com a **minha assinatura do Gemini** e **gera as imagens dos criativos**. Você também pode fazer isso com a **API do Gemini**.
+>
+> **Como combinar:** o Gemini cria a imagem de base e o texto entra por cima em HTML/CSS, como a skill já manda. Assim você tem a arte completa, com letras certas, sem designer e sem abrir editor.
+>
+> **Por que isso é um diferencial:** o mesmo agente que lê o resultado, escolhe o campeão e propõe a variação também **produz o criativo**. Você sai do relatório direto para a arte pronta.
+>
+> Guarde a chave da API do Gemini no cofre do agente, como faz com o token da Meta. Nunca cole no chat.
 
 **Ganchos usados nas variações:** dinheiro, raiva ou desejo, uma variável por vez.
 
