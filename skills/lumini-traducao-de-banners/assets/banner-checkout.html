@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banner de checkout</title>
+<!--
+  Modelo de banner horizontal (topo de checkout, 1200x360). Renderize com scripts/render.py --dimensoes 1200x360.
+  Marcadores entre chaves duplas: CHAVE ou CHAVE|padrão.
+  TITULO (obrigatório) · SUBTITULO · ITEM_1 · ITEM_2 · ITEM_3 · COR_FUNDO · COR_DESTAQUE · COR_APOIO · COR_TEXTO · FONTE
+  Ao traduzir, deixe folga: o espanhol costuma ocupar mais espaço que o português.
+-->
+<style>
+  :root {
+    --fundo: {{COR_FUNDO|#0F172A}};
+    --destaque: {{COR_DESTAQUE|#3B82F6}};
+    --apoio: {{COR_APOIO|#22C55E}};
+    --texto: {{COR_TEXTO|#FFFFFF}};
+    --fonte: {{FONTE|"Segoe UI", "Helvetica Neue", Arial, sans-serif}};
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: {{LARGURA}}px; height: {{ALTURA}}px; overflow: hidden; }
+  body { position: relative; font-family: var(--fonte); color: var(--texto); background: linear-gradient(120deg, var(--fundo) 0%, color-mix(in srgb, var(--destaque) 45%, var(--fundo)) 100%); display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 0 56px; }
+  .texto { flex: 1 1 62%; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .titulo { font-weight: 900; font-size: 58px; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+  .sub { font-weight: 500; font-size: 28px; line-height: 1.2; opacity: .92; }
+  .itens { flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .item { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.22); border-radius: 16px; padding: 12px 22px; font-weight: 700; font-size: 28px; white-space: nowrap; }
+  .item::before { content: "\2713"; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--apoio); color: #04130A; font-weight: 900; font-size: 24px; flex: 0 0 auto; }
+  .sub:empty, .item:empty { display: none; }
+</style>
+</head>
+<body>
+  <div class="texto">
+    <div class="titulo">{{TITULO}}</div>
+    <div class="sub">{{SUBTITULO|}}</div>
+  </div>
+  <div class="itens">
+    <div class="item">{{ITEM_1|}}</div>
+    <div class="item">{{ITEM_2|}}</div>
+    <div class="item">{{ITEM_3|}}</div>
+  </div>
+</body>
+</html>

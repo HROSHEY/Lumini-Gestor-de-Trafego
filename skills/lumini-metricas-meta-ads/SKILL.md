@@ -1,45 +1,68 @@
 ---
 name: lumini-metricas-meta-ads
-description: Consulta métricas de anúncios da Meta (Graph API) para analisar gasto, vendas, custo por venda e posicionamentos, em modo somente leitura. Use quando o usuário pedir resultados, desempenho ou vendas de campanhas da Meta Ads.
+description: Lê os resultados da Meta Ads em modo somente leitura (gasto, vendas, custo por venda, anúncios e posicionamentos) e confere com a plataforma de vendas. Use quando a pessoa perguntar "como estamos?", "como foi ontem/hoje?", "quanto gastei?", "quais anúncios vendem?", "quais posicionamentos mais venderam?", "analise a campanha" ou pedir qualquer resultado de campanha da Meta.
 ---
 
 # Métricas da Meta Ads (somente leitura)
 
+Esta skill só **lê**. Para alterar campanhas, use a skill `lumini-otimizacao-de-campanhas`.
+
+## Antes de começar
+
+1. **Leia a configuração da conta** (`lumini-config.md`, veja `config/config.exemplo.md` do repositório). Dela vêm: conta de anúncios, moeda, fuso, plataforma de vendas, como cruzar vendas com anúncios e a janela de atribuição. Se faltar algo, pergunte e ofereça salvar a resposta no arquivo.
+2. **Confirme a conta e o Pixel** do produto pedido. Se houver mais de uma possibilidade, pergunte antes de consultar. *Porque* misturar contas ou Pixels distorce o custo por venda.
+3. **O token** fica na variável `META_SYSTEM_USER_TOKEN` (ou no arquivo apontado por `META_SYSTEM_USER_TOKEN_FILE`). Nunca imprima, repita, cole no chat nem grave em arquivo.
+
 ## Procedimento
 
-1. **Identifique a conta e o Pixel.** Confirme a conta de anúncios (`act_ID`) e o Pixel do produto pedido. Se houver mais de uma conta ou Pixel possível, pergunte antes de consultar. *Porque* misturar contas ou Pixels distorce o custo por venda.
+1. **Use o script `scripts/insights.py`** (ao lado deste arquivo). Ele já faz o que antes era manual: envia o token no cabeçalho (nunca na URL), segue as páginas de resultado, tenta de novo em limite de uso, escolhe **um só** tipo de compra para não contar em dobro e calcula custo por venda, CTR, CPC e ROAS. Rode sempre assim, em modo isolado:
 
-2. **Carregue o token sem exibi-lo.** Leia o token `META_SYSTEM_USER_TOKEN` do cofre de segredos do seu agente para uma variável de ambiente, por exemplo `export T=$(cat <caminho-do-cofre>/META_SYSTEM_USER_TOKEN)`. Nunca imprima, ecoe ou grave o valor em arquivos, porque é uma credencial.
+   ```bash
+   python3 -I scripts/insights.py --conta act_123 --periodo yesterday --nivel ad
+   python3 -I scripts/insights.py --conta act_123 --periodo last_7d --nivel account --quebra dia
+   python3 -I scripts/insights.py --conta act_123 --desde 2026-11-27 --ate 2026-11-30 --nivel ad --quebra posicionamento
+   python3 -I scripts/insights.py --conta act_123 --periodo last_7d --janela 7d_click,1d_view --json
+   ```
 
-3. **Execute o código em isolamento.** Crie um diretório com `mktemp -d` para arquivos temporários e rode Python com `python3 -I`, passando caminhos como argumentos. *Porque* o modo isolado impede que módulos plantados no diretório atual sejam carregados.
+   Opções: `--nivel account|campaign|adset|ad`, `--quebra nenhuma|posicionamento|hora|dia`, `--janela` (atribuição), `--json`. Rode `--help` para a lista completa. A quebra por hora só entra quando a pessoa pedir.
+2. **Confirme as vendas na plataforma de checkout** (por exemplo Hotmart, Kiwify, Eduzz ou Cakto). Ela é a fonte de verdade: a Meta costuma contar compra em duplicidade. Se divergirem, mostre os dois números e explique. Para ligar a venda ao anúncio, use o que a configuração diz (por exemplo `utm_content` com o nome do anúncio). Para deduplicar, o valor com centavos de cada compra costuma ser único.
+3. **Separe por posicionamento** (`--quebra posicionamento`) e confira se a soma bate com o total da conta. Vendas sem posicionamento entram como linha própria, "não atribuídas".
+4. **Se a Meta mostrar vendas a mais** do que a plataforma, procure a causa antes de concluir: veja `docs/armadilhas.md` (compra duplicada no pixel).
+5. **Só leia.** Não crie, pause, edite nem arquive nada. Isso é da skill de otimização, com aprovação.
 
-4. **Consulte os insights.** Use `GET /<versão>/act_<ID>/insights` com os campos `spend,impressions,clicks,actions,action_values`, o período (`time_range` ou `date_preset`) e `breakdowns=publisher_platform` para posicionamento. Envie o token como parâmetro `access_token`. Para hora do dia, use o breakdown horário apenas quando o usuário pedir.
+## Como interpretar
 
-5. **Conte as compras com cuidado.** Extraia o `action_type` de compra em `actions` (`purchase` ou o equivalente de pixel). *Porque* a Meta duplica compras com frequência, e o número reportado costuma ser maior que o real.
-
-6. **Confirme contra a plataforma de vendas antes de concluir.** Compare o total de vendas com os registros da sua plataforma de checkout (por exemplo Hotmart, Kiwify, Cakto ou Eduzz), que são a fonte de verdade para vendas. Se a Meta e a plataforma divergirem, informe os dois números e explique a diferença. Para deduplicar, use o valor com centavos de cada compra, que costuma ser único.
-
-7. **Separe por posicionamento.** Some os gastos e as vendas por `publisher_platform` e `platform_position` e confira se a soma bate com o total da conta. Vendas sem posicionamento atribuído devem aparecer como linha própria, "não atribuídas".
-
-8. **Só leia.** Não crie, pause, edite nem arquive campanhas, conjuntos, anúncios ou conversões personalizadas sem pedido explícito do usuário. *Porque* são alterações que afetam a verba.
-
-## Interpretação
-
-- **Dia em andamento:** marque o resultado como parcial e informe o horário da coleta. *Porque* os números mudam ao longo do dia.
-- **Dados pouco maduros:** não recomende cortar um anúncio antes de ele gastar o suficiente para ter pelo menos algumas vezes o custo por venda do produto. Diga que o dado é cedo demais.
-- **Moeda:** confirme a moeda da conta e da oferta antes de comparar valores entre países.
-- **Variação de uma venda:** com poucas vendas, uma venda muda muito o resultado. Diga isso junto a qualquer conclusão.
+- **Dia em andamento:** o script avisa "PARCIAL". Informe o horário da coleta. *Porque* os números mudam ao longo do dia.
+- **Dados pouco maduros:** não recomende cortar um anúncio antes de ele gastar o mínimo para julgar (da configuração, por padrão 3 vezes o custo por venda alvo). Diga que o dado é cedo demais.
+- **Frequência:** perto de 1,2 a 1,3 por dia indica que o público não está saturado.
+- **Moeda e fuso:** confirme antes de comparar valores entre países ou dias.
+- **Janela de atribuição:** use a mesma ao comparar períodos. A diferença entre Meta e checkout também vem dela.
+- **Poucas vendas:** uma venda muda muito o resultado. Diga isso junto a qualquer conclusão.
 
 ## Formato da resposta
 
-- Comece com o resultado principal: gasto, vendas confirmadas, custo por venda e saldo líquido, quando houver.
-- Use tabelas com valores em R$ (duas casas) ou na moeda da conta, e `—` quando não houver venda.
-- Mostre o total e a soma dos posicionamentos, e indique a fonte de cada número (Meta ou plataforma de vendas).
-- Termine com uma ação sugerida e marque o que não foi alterado.
+Comece pelo resultado principal e use tabelas. Valores em R$ (duas casas) ou na moeda da conta, e `—` quando não houver venda.
+
+**1. Resultado por dia, com vendas da plataforma de checkout**
+
+| Dia | Gasto | Vendas | Líquido | Sobra após anúncios | Custo por venda |
+|---|---:|---:|---:|---:|---:|
+
+*Líquido* = o que a plataforma pagou depois das taxas. *Sobra* = líquido menos o gasto em anúncios. Marque o dia em andamento como parcial.
+
+**2. Por anúncio**
+
+| Anúncio | Gasto | CTR link | CPC link | Vendas reais | Custo por venda |
+|---|---:|---:|---:|---:|---:|
+
+**3. Por posicionamento** (quando pedido), com total e soma batendo.
+
+**4. O que mudou e o que fazer.** Termine com uma ação sugerida e marque o que **não** foi alterado. Indique a fonte de cada número (Meta ou plataforma de vendas).
 
 ## Verificação antes de entregar
 
 - Custo por venda = gasto ÷ vendas confirmadas, com a mesma base.
-- Soma dos posicionamentos = total da conta no período.
-- Vendas usadas no cálculo = contagem confirmada na plataforma de vendas, ou divergência explicada.
-- Nenhum token, identificador sensível ou caminho de credencial aparece na resposta.
+- A soma dos posicionamentos é igual ao total da conta no período.
+- As vendas usadas são as confirmadas na plataforma, ou a divergência foi explicada.
+- O período parcial está marcado.
+- Nenhum token, ID sensível ou caminho de credencial aparece na resposta.

@@ -2,7 +2,7 @@
 
 > Um **agente gestor de tráfego** para a Meta Ads. Ele **lê os números**, **cria variações de anúncio a partir do campeão**, **refaz banners com texto nítido** e, com o app da Meta configurado, **otimiza as campanhas** da sua conta. Tudo com aprovação sua antes de qualquer mudança que mexa em verba.
 
-**Para:** OpenBot, Claude Code e qualquer agente que aceite skills ou instruções personalizadas · **Idioma:** português
+**Para:** OpenBot, Claude Code e qualquer agente que aceite skills ou instruções personalizadas · **Idioma:** português · **Versão:** 2.0.0 ([histórico](CHANGELOG.md))
 
 > ### 🔔 O pedágio é um só
 >
@@ -18,20 +18,23 @@
 
 - [Recomendo usar com o OpenBot](#recomendo-usar-com-o-openbot)
 - [O que tem aqui](#o-que-tem-aqui)
+- [Dois modos: analista e gestor](#dois-modos-analista-e-gestor)
 - [Como as skills trabalham juntas](#como-as-skills-trabalham-juntas)
 - [Regras de segurança embutidas](#regras-de-segurança-embutidas)
 - [Requisitos](#requisitos)
-- [Dois modos: analista e gestor](#dois-modos-analista-e-gestor)
 - [Passo 1: criar o app e o token da Meta](#passo-1-criar-o-app-e-o-token-da-meta)
 - [Passo 2: guardar o token com segurança](#passo-2-guardar-o-token-com-segurança)
-- [Passo 3: instalar as skills](#passo-3-instalar-as-skills)
+- [Passo 3: configurar a sua conta](#passo-3-configurar-a-sua-conta)
+- [Passo 4: instalar as skills](#passo-4-instalar-as-skills)
 - [Primeiro uso](#primeiro-uso)
 - [Skill 1: Métricas da Meta Ads](#skill-1-métricas-da-meta-ads)
 - [Skill 2: Variações de anúncio](#skill-2-variações-de-anúncio)
 - [Skill 3: Tradução de banners](#skill-3-tradução-de-banners)
-- [Modo gestor: otimização de campanhas](#modo-gestor-otimização-de-campanhas)
+- [Skill 4: Otimização de campanhas](#skill-4-otimização-de-campanhas)
 - [Fluxo de um dia de trabalho](#fluxo-de-um-dia-de-trabalho)
 - [Como adaptar ao seu negócio](#como-adaptar-ao-seu-negócio)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Testes](#testes)
 - [Problemas comuns](#problemas-comuns)
 - [Perguntas frequentes](#perguntas-frequentes)
 - [Aviso](#aviso)
@@ -49,19 +52,27 @@ Por que combina com este pacote:
 - dá para agendar rotinas, como "resultado de ontem" todos os dias de manhã;
 - código e site: [github.com/nightly-labs/openbot](https://github.com/nightly-labs/openbot).
 
-As skills também funcionam em outros agentes. O passo a passo de cada um está em [Instalar as skills](#passo-3-instalar-as-skills).
-
----
+As skills também funcionam em outros agentes. O passo a passo de cada um está em [Instalar as skills](#passo-4-instalar-as-skills).
 
 ## O que tem aqui
 
 | Skill | Pasta | O que faz |
 |---|---|---|
-| Métricas da Meta Ads | [`skills/lumini-metricas-meta-ads`](skills/lumini-metricas-meta-ads/SKILL.md) | Consulta gasto, vendas, custo por venda e posicionamentos pela Graph API, só leitura |
-| Variações de anúncio | [`skills/lumini-variacoes-de-anuncio`](skills/lumini-variacoes-de-anuncio/SKILL.md) | Analisa a conta, a LP e o checkout, apresenta um plano e, após aprovação, cria artes e copy a partir do anúncio campeão |
-| Tradução de banners | [`skills/lumini-traducao-de-banners`](skills/lumini-traducao-de-banners/SKILL.md) | Traduz ou refaz o texto de banners e topos de checkout a partir de um molde HTML, com letras nítidas |
+| Métricas da Meta Ads | [`skills/lumini-metricas-meta-ads`](skills/lumini-metricas-meta-ads/SKILL.md) | Consulta gasto, vendas, custo por venda e posicionamentos pela Graph API, só leitura, e confere com a plataforma de vendas |
+| Variações de anúncio | [`skills/lumini-variacoes-de-anuncio`](skills/lumini-variacoes-de-anuncio/SKILL.md) | Analisa conta, página e checkout, apresenta um plano e, após aprovação, cria artes e copy a partir do campeão |
+| Tradução de banners | [`skills/lumini-traducao-de-banners`](skills/lumini-traducao-de-banners/SKILL.md) | Traduz ou refaz o texto de banners e topos de checkout, com letras nítidas e dimensões exatas |
+| Otimização de campanhas | [`skills/lumini-otimizacao-de-campanhas`](skills/lumini-otimizacao-de-campanhas/SKILL.md) | Diagnostica, propõe (pausar, escalar, ajustar, duplicar) e só executa o que você aprovar |
 
-Cada skill é um único arquivo `SKILL.md`, em texto. Dá para ler inteiro em poucos minutos e editar do seu jeito.
+Além das skills, o repositório traz:
+
+| Item | Para quê |
+|---|---|
+| [`config/config.exemplo.md`](config/config.exemplo.md) | Arquivo de configuração da sua conta (metas, regras, plataforma de vendas), sem expor seus dados |
+| `scripts/insights.py` | Consulta à Meta pronta e testada, só leitura |
+| `scripts/render.py` | Renderiza arte e banner em PNG nas dimensões exatas |
+| `assets/criativo.html` e `assets/banner-checkout.html` | Modelos prontos de arte |
+| [`docs/armadilhas.md`](docs/armadilhas.md) | Lições reais sobre medição, campanha, criativo e segurança |
+| [`testes/`](testes/prompts-de-teste.md) | Testes automáticos e prompts para conferir as skills |
 
 ## Dois modos: analista e gestor
 
@@ -71,7 +82,7 @@ O mesmo agente pode trabalhar em dois níveis, conforme a permissão do token qu
 |---|---|---|
 | O que faz | lê resultados, cria artes e copy, traduz banners | tudo do analista, e também **altera as campanhas** (pausar, ativar, ajustar orçamento, duplicar, criar) |
 | Permissão do token | `ads_read` | `ads_read` + `ads_management` |
-| Risco | baixo: não consegue mexer na conta | **mexe em dinheiro**: use as regras do [modo gestor](#modo-gestor-otimização-de-campanhas) |
+| Risco | baixo: não consegue mexer na conta | **mexe em dinheiro**: use as regras da [skill de otimização](#skill-4-otimização-de-campanhas) |
 | Recomendado para | começar e testar | quando você já confia nas análises do agente |
 
 O jeito completo de usar este repositório é o **modo gestor**: o agente analisa, propõe, você aprova e ele executa.
@@ -79,53 +90,60 @@ O jeito completo de usar este repositório é o **modo gestor**: o agente analis
 ## Como as skills trabalham juntas
 
 ```
-   MÉTRICAS                  VARIAÇÕES                    BANNERS
- ┌──────────────┐        ┌────────────────┐        ┌────────────────┐
- │ o que está   │  ───►  │ criar variações│  ───►  │ adaptar textos │
- │ funcionando? │        │ do campeão     │        │ e idiomas      │
- └──────────────┘        └────────────────┘        └────────────────┘
-   só leitura              plano + aprovação         molde HTML → PNG
+   MÉTRICAS            OTIMIZAÇÃO            VARIAÇÕES              BANNERS
+ ┌────────────┐     ┌──────────────┐     ┌───────────────┐     ┌──────────────┐
+ │ o que está │ ──► │ o que fazer  │ ──► │ novos         │ ──► │ adaptar      │
+ │ vendendo?  │     │ agora?       │     │ criativos     │     │ textos/idioma│
+ └────────────┘     └──────────────┘     └───────────────┘     └──────────────┘
+  só leitura         proposta + sua        plano + sua          molde HTML → PNG
+                     aprovação             aprovação
 ```
 
 1. **Métricas** mostram qual anúncio vende e qual não vende.
-2. **Variações** partem do campeão e mudam uma coisa por vez, depois que você aprova o plano.
-3. **Banners** ajustam as peças para outro idioma ou formato, sem borrar o texto.
+2. **Otimização** propõe pausar, escalar ou ajustar, e executa só o que você aprovar.
+3. **Variações** criam novos criativos a partir do campeão, depois que você aprova o plano.
+4. **Banners** ajustam as peças para outro idioma ou formato, sem borrar o texto.
 
 Você pode usar cada skill sozinha.
 
 ## Regras de segurança embutidas
 
-Estas regras já estão escritas nas skills:
+Estas regras já estão escritas nas skills e nos scripts:
 
 | Regra | Onde |
 |---|---|
-| No modo analista, só lê a conta. No modo gestor, só cria, pausa ou edita com pedido explícito e aprovação | Métricas e modo gestor |
-| O token nunca é impresso, repetido no chat nem gravado em arquivo | Métricas e Variações |
-| Código roda em diretório temporário e com `python3 -I` (modo isolado) | Métricas |
+| No modo analista, só lê a conta. No modo gestor, só cria, pausa ou edita com pedido explícito e aprovação | Métricas e Otimização |
+| O token **nunca** é impresso, repetido no chat nem gravado em arquivo | Todas |
+| O token vai no **cabeçalho** da requisição, nunca na URL | `insights.py` |
+| O script só faz requisições `GET` e recusa seguir um link de outro servidor | `insights.py` |
+| Código roda em diretório temporário e com `python3 -I` (modo isolado) | Métricas e Variações |
 | A página de vendas é lida sem executar scripts | Variações |
 | Nenhuma arte é gerada antes de você aprovar o plano | Variações |
-| Nada é publicado na Meta sem pedido | Variações |
+| Nada é publicado na Meta sem pedido | Variações e Otimização |
 | Nada é enviado a checkouts ou gerenciadores sem pedido | Banners |
+| Uma mudança por vez, com intervalo mínimo entre mudanças | Otimização |
 | O que não foi verificado é dito como não verificado | Todas |
 
 ## Requisitos
 
 | Item | Para quê | Skill |
 |---|---|---|
-| Agente de IA com acesso a terminal | rodar `curl` e Python | Métricas e Variações |
-| Python 3 | processar os dados da API | Métricas e Variações |
-| App da Meta (modo gestor) | gerar o token de gestão e usar o MCP de anúncios | Modo gestor |
-| Token de acesso da Meta (leitura ou gestão) | consultar os insights e, no modo gestor, alterar campanhas | Métricas, Variações e modo gestor |
-| Chromium via Playwright | renderizar artes e banners | Variações e Banners |
+| Agente de IA com acesso a terminal | rodar os scripts e o `curl` | Todas |
+| Python 3.8 ou mais novo | `insights.py` e `render.py` (só biblioteca padrão, sem `pip install`) | Todas |
+| App da Meta (modo gestor) | gerar o token de gestão e usar o MCP de anúncios | Otimização |
+| Token de acesso da Meta (leitura ou gestão) | consultar os insights e, no modo gestor, alterar campanhas | Métricas, Variações e Otimização |
+| Chromium do Playwright, Chrome ou Edge | renderizar artes e banners em PNG | Variações e Banners |
 | Capacidade de ler imagens | o agente conferir o PNG gerado | Variações e Banners |
-| (Opcional) assinatura ou API do Gemini | gerar a imagem de base dos criativos | Variações |
 | Acesso ao navegador ou à web | abrir a página de vendas e o checkout | Variações |
+| (Opcional) assinatura ou API do Gemini | gerar a imagem de base dos criativos | Variações |
 
-Para instalar o Chromium do Playwright:
+Para instalar o Chromium do Playwright (que inclui o `chrome-headless-shell`, o jeito mais confiável de renderizar em servidores):
 
 ```bash
 npx playwright install chromium
 ```
+
+O `render.py` procura sozinho o navegador. Se precisar, aponte o caminho com a variável `CHROME_PATH`.
 
 ## Passo 1: criar o app e o token da Meta
 
@@ -169,17 +187,31 @@ Se a Meta pedir mais algum passo para liberar esse uso (como verificação do ne
 As skills esperam o token em uma variável chamada **`META_SYSTEM_USER_TOKEN`**.
 
 - **OpenBot:** guarde no cofre de segredos do agente com esse nome.
-- **Claude Code ou outro agente:** coloque em uma variável de ambiente do seu computador ou servidor, fora de qualquer repositório.
+- **Claude Code ou outro agente:** coloque em uma variável de ambiente do seu computador ou servidor, fora de qualquer repositório. Se preferir um arquivo, aponte-o com `META_SYSTEM_USER_TOKEN_FILE` (o script lê só a primeira linha).
 
 **Nunca** cole o token no chat, em arquivos do projeto ou em prints.
 
-## Passo 3: instalar as skills
+## Passo 3: configurar a sua conta
+
+As skills leem um arquivo com os dados da **sua** operação: conta de anúncios, plataforma de vendas, metas, regras e padrão de nomes.
+
+1. Copie [`config/config.exemplo.md`](config/config.exemplo.md) e salve como `lumini-config.md`.
+2. Preencha os campos. Os valores de regras de otimização são **sugestões**: ajuste ao seu negócio.
+3. Deixe o arquivo em um destes lugares (o agente procura nesta ordem):
+   1. no caminho da variável `LUMINI_CONFIG`;
+   2. como `lumini-config.md` na pasta de trabalho do agente;
+   3. em `~/.lumini/config.md` (no Windows, `%USERPROFILE%\.lumini\config.md`).
+
+Se faltar algum campo, o agente pergunta e oferece salvar a resposta. **Não publique o arquivo preenchido:** o `.gitignore` já o ignora.
+
+## Passo 4: instalar as skills
 
 ### Opção A: OpenBot
 
 1. Crie um agente chamado **Lumini Gestor de Tráfego**, que é o seu gestor de tráfego.
 2. Ative o acesso a terminal e a navegador para ele.
-3. Para cada skill, abra o `SKILL.md`, copie o conteúdo e peça ao agente: **"Salve isto como uma skill"**, colando o texto.
+3. Peça ao agente: **"Clone https://github.com/HROSHEY/Lumini-Gestor-de-Trafego na sua pasta de trabalho e instale como skills cada pasta de `skills/`, com todos os arquivos (scripts, assets e referências)."**
+4. Guarde o token no cofre do agente (Passo 2) e coloque o `lumini-config.md` na pasta de trabalho dele (Passo 3).
 
 ### Opção B: Claude Code
 
@@ -187,23 +219,25 @@ As skills esperam o token em uma variável chamada **`META_SYSTEM_USER_TOKEN`**.
 
 ```bash
 git clone https://github.com/HROSHEY/Lumini-Gestor-de-Trafego.git
-mkdir -p ~/.claude/skills
+mkdir -p ~/.claude/skills ~/.lumini
 cp -r Lumini-Gestor-de-Trafego/skills/* ~/.claude/skills/
+cp Lumini-Gestor-de-Trafego/config/config.exemplo.md ~/.lumini/config.md
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
 git clone https://github.com/HROSHEY/Lumini-Gestor-de-Trafego.git
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+New-Item -ItemType Directory -Force "$HOME\.claude\skills","$HOME\.lumini" | Out-Null
 Copy-Item -Recurse -Force .\Lumini-Gestor-de-Trafego\skills\* "$HOME\.claude\skills\"
+Copy-Item .\Lumini-Gestor-de-Trafego\config\config.exemplo.md "$HOME\.lumini\config.md"
 ```
 
-Abra uma sessão nova do Claude Code para as skills aparecerem.
+Edite o `config.md` que você copiou e abra uma sessão nova do Claude Code para as skills aparecerem.
 
 ### Opção C: outro agente
 
-Cole o conteúdo de cada `SKILL.md` nas instruções do agente, ou carregue cada um como skill, se o seu agente permitir.
+Cole o conteúdo de cada `SKILL.md` nas instruções do agente, ou carregue cada pasta como skill, se o seu agente permitir. Mantenha junto os arquivos de `scripts`, `assets` e `referencias`, porque os `SKILL.md` apontam para eles.
 
 ### Sem Git
 
@@ -217,29 +251,54 @@ Comece com uma consulta pequena, para confirmar que o token funciona:
 Quanto gastei ontem na conta de anúncios e quantas vendas vieram?
 ```
 
-O agente deve pedir para você confirmar a conta e o Pixel, consultar a API e comparar com a sua plataforma de vendas.
+O agente deve ler a configuração, consultar a Meta com o `insights.py` e comparar com a sua plataforma de vendas.
+
+Para testar o script sozinho, sem o agente:
+
+```bash
+export META_SYSTEM_USER_TOKEN="cole_aqui_so_no_seu_terminal"
+python3 -I skills/lumini-metricas-meta-ads/scripts/insights.py --conta act_SEU_ID --periodo yesterday --nivel ad
+```
 
 ## Skill 1: Métricas da Meta Ads
 
-**Quando usar:** quando você quer saber o resultado de campanhas.
+**Quando usar:** quando você quer saber o resultado de campanhas. Frases que acionam: "como estamos?", "como foi ontem?", "quanto gastei?", "quais anúncios vendem?", "quais posicionamentos mais venderam?".
 
 **O que ela faz, em ordem:**
 
-1. Confirma a conta de anúncios e o Pixel do produto.
-2. Carrega o token sem mostrá-lo.
-3. Roda o código em diretório temporário e em modo isolado.
-4. Consulta gasto, impressões, cliques, ações e valores, com quebra por posicionamento.
-5. Conta as compras com cuidado, porque a Meta costuma duplicá-las.
-6. Compara com os registros da sua plataforma de vendas, que é a fonte de verdade.
-7. Separa por posicionamento e confere se a soma bate com o total.
-8. Só lê: não altera nada.
+1. Lê a sua configuração e confirma a conta e o Pixel.
+2. Consulta a Meta pelo `insights.py`, com o token no cabeçalho, seguindo todas as páginas de resultado.
+3. Escolhe **um só tipo de compra** (a Meta repete o mesmo evento com nomes diferentes) e calcula custo por venda, CTR, CPC e ROAS.
+4. Compara com a sua plataforma de vendas, que é a fonte de verdade.
+5. Separa por posicionamento e confere se a soma bate com o total.
+6. Só lê: não altera nada.
+
+**O script `insights.py`:**
+
+```bash
+python3 -I scripts/insights.py --conta act_123 --periodo yesterday --nivel ad
+python3 -I scripts/insights.py --conta act_123 --periodo last_7d --nivel account --quebra dia
+python3 -I scripts/insights.py --conta act_123 --desde 2026-11-27 --ate 2026-11-30 --quebra posicionamento
+python3 -I scripts/insights.py --conta act_123 --periodo last_7d --janela 7d_click,1d_view --json
+```
+
+| Opção | Valores |
+|---|---|
+| `--nivel` | `account`, `campaign`, `adset`, `ad` |
+| `--quebra` | `nenhuma`, `posicionamento`, `hora`, `dia` |
+| `--periodo` | `today`, `yesterday`, `last_3d`, `last_7d`, `last_14d`, `last_28d`, `last_30d`, `this_month`, `last_month` |
+| `--desde` / `--ate` | datas `AAAA-MM-DD` (use as duas) |
+| `--janela` | janela de atribuição, por exemplo `7d_click,1d_view` |
+| `--json` | imprime JSON em vez de tabela |
+| `--versao` | versão da Graph API (padrão `v27.0`, ou a variável `META_GRAPH_VERSION`) |
 
 **Ela também avisa quando:**
 
 - o dia ainda está em andamento (resultado parcial, com o horário da coleta);
 - o anúncio é novo demais para decidir cortar;
 - a moeda da conta é diferente da moeda da oferta;
-- há poucas vendas, e uma venda muda muito o resultado.
+- há poucas vendas, e uma venda muda muito o resultado;
+- a Meta mandou a mesma compra com nomes diferentes.
 
 **Exemplos de pedido:**
 
@@ -247,33 +306,50 @@ O agente deve pedir para você confirmar a conta e o Pixel, consultar a API e co
 Resultado de ontem por posicionamento.
 ```
 ```
-Compare os últimos 7 dias com a Hotmart e me diga se os números batem.
+Compare os últimos 7 dias com o checkout e me diga se os números batem.
 ```
 ```
 Qual anúncio gastou mais sem vender?
 ```
 
-**Como vem a resposta:** resultado principal primeiro (gasto, vendas confirmadas, custo por venda), tabela com total e posicionamentos, fonte de cada número e uma ação sugerida.
+**Como vem a resposta:** resultado por dia (gasto, vendas, líquido, sobra após anúncios, custo por venda), tabela por anúncio, posicionamentos com total, fonte de cada número e uma ação sugerida.
 
 ## Skill 2: Variações de anúncio
 
-**Quando usar:** quando você quer testar novos criativos a partir do que já vende.
+**Quando usar:** quando você quer testar novos criativos a partir do que já vende. Frases que acionam: "cria uma variação", "novos criativos", "copy para esse anúncio", "preciso de escala com criativos".
 
 **O que ela faz, em ordem:**
 
 1. Lê a conta (só leitura) e extrai gasto, CPM, CPC de link, inícios de checkout, vendas e ROAS por anúncio e posicionamento.
 2. Identifica o **campeão**: mais vendas reais e menor custo por venda.
 3. Lê a página de vendas sem executar scripts e confere promessa, preço e botões de compra.
-4. Abre o checkout e confere forma de pagamento padrão, preço final e campos exigidos.
+4. Abre o checkout e confere forma de pagamento padrão, **preço final com taxas** e campos exigidos.
 5. Valida o preço e o histórico antes de usar "de X por Y".
-6. **Apresenta um plano e espera a sua aprovação.**
-7. Gera as artes em HTML/CSS e renderiza em PNG, mudando só o gancho do título e do subtítulo.
-8. Escreve a copy a partir do texto que já vende, com texto principal, título, descrição e CTA.
-9. Não publica nada na Meta.
+6. **Apresenta um plano** ([modelo](skills/lumini-variacoes-de-anuncio/referencias/plano-de-teste.md)) **e espera a sua aprovação.**
+7. (Opcional) pede ao Gemini a **imagem de base**, sem texto ([guia](skills/lumini-variacoes-de-anuncio/referencias/imagem-base.md)).
+8. Monta a arte em HTML e renderiza com o `render.py`, mudando só o gancho do título e do subtítulo ([ganchos](skills/lumini-variacoes-de-anuncio/referencias/ganchos.md)).
+9. Escreve a copy a partir do texto que já vende, com texto principal, título, descrição e CTA.
+10. Sugere nomes padronizados para campanha, conjunto e anúncio.
+11. Não publica nada na Meta.
 
-**Formatos de arte:** 1080×1080 (1:1), 1080×1350 ou 1086×1448 (4:5) e 1080×1920 (9:16, stories e reels).
+**Formatos de arte:** `1x1` (1080×1080), `4x5` (1080×1350), `4x5-alta` (1086×1448) e `9x16` (1080×1920, stories e reels). O 9x16 já reserva 250 px livres no topo e 340 px embaixo, por causa da interface do Stories e do Reels.
 
-**Por que o texto da arte não sai de IA de imagem:** modelos de imagem costumam errar acentos e números. O texto (título, preço, botão) é escrito em HTML e renderizado, então sai exato.
+**Exemplos gerados pelos modelos** (com texto fictício, sem imagem de base):
+
+<p>
+  <img src="exemplos/criativo-4x5.png" alt="Exemplo de criativo 4x5" width="260">
+  <img src="exemplos/criativo-9x16.png" alt="Exemplo de criativo 9x16" width="146">
+</p>
+
+**Renderizar uma arte:**
+
+```bash
+python3 -I scripts/render.py --html assets/criativo.html --formato 4x5 --saida arte.png \
+  --var SELO="Oferta" --var TITULO="Seu título" --var SUBTITULO="Seu subtítulo" \
+  --var PRECO_DE="de R$ 97" --var PRECO="R$ 27" --var CTA="Quero aproveitar" --var IMAGEM=base.png
+```
+
+O script confere as dimensões do PNG ao final. Marcadores, cores e fonte estão no comentário no topo do modelo.
 
 > ### 💡 Dica: o agente também gera os criativos com o Gemini
 >
@@ -285,7 +361,7 @@ Qual anúncio gastou mais sem vender?
 >
 > Guarde a chave da API do Gemini no cofre do agente, como faz com o token da Meta. Nunca cole no chat.
 
-**Ganchos usados nas variações:** dinheiro, raiva ou desejo, uma variável por vez.
+**Por que o texto da arte não sai de IA de imagem:** modelos de imagem costumam errar acentos e números. O texto (título, preço, botão) é escrito em HTML e renderizado, então sai exato.
 
 **Exemplo de pedido:**
 
@@ -295,17 +371,27 @@ Crie 3 variações do anúncio campeão para stories. Antes, me mostre o plano.
 
 ## Skill 3: Tradução de banners
 
-**Quando usar:** para traduzir ou refazer o texto de banners, topos de checkout e artes parecidas.
+**Quando usar:** para traduzir ou refazer o texto de banners, topos de checkout e artes parecidas. Frases que acionam: "traduz esse banner", "refaz o banner do checkout", "as letras ficaram borradas".
 
 **O que ela faz, em ordem:**
 
 1. Localiza o molde HTML do banner ou o reconstrói em HTML/CSS.
 2. Troca o texto no código e ajusta fontes e quebras de linha para o novo idioma.
-3. Renderiza em PNG nas dimensões exatas (por exemplo, 1200×360 para topo de checkout).
-4. Abre o PNG e confere cada palavra antes de entregar.
-5. Entrega o PNG e o molde HTML salvo, para você editar depois.
+3. Ajusta moeda e formato do preço ao país ([guia de idiomas](skills/lumini-traducao-de-banners/referencias/idiomas.md)).
+4. Renderiza em PNG nas dimensões exatas (por exemplo, 1200×360 para topo de checkout).
+5. Abre o PNG e confere cada palavra antes de entregar.
+6. Entrega o PNG e o molde HTML salvo, para você editar depois.
 
 **Regra de ouro:** nunca apaga nem sobrepõe texto direto sobre PNG ou JPG pronto. Isso deixa resíduo e borra as letras.
+
+**Exemplo: o mesmo modelo em português e em espanhol**
+
+<p>
+  <img src="exemplos/banner-pt.png" alt="Banner de checkout em português" width="420"><br>
+  <img src="exemplos/banner-es.png" alt="Banner de checkout em espanhol" width="420">
+</p>
+
+**Para a América Latina:** o espanhol costuma ocupar mais espaço (reserve cerca de 25% a 30% de folga), e o separador decimal muda entre países. Por isso o guia recomenda preços sem centavos quando o valor é redondo (por exemplo, `US$ 19`).
 
 **Exemplos de pedido:**
 
@@ -316,17 +402,35 @@ Traduza este banner de checkout para o espanhol, em 1200x360.
 Troque o preço do banner e mantenha o resto igual.
 ```
 
-## Modo gestor: otimização de campanhas
+## Skill 4: Otimização de campanhas
 
-Com o token de gestão e o MCP conectados, o agente deixa de só relatar e passa a **cuidar das campanhas**.
+**Quando usar:** quando você quer decidir o que fazer com as campanhas. Frases que acionam: "otimiza a campanha", "vale a pena pausar esse anúncio?", "como escalo?", "o que está faltando para vender mais?".
 
-**O que ele pode fazer** (sempre com você pedindo e aprovando):
+**Fluxo:** analisar → diagnosticar → propor → **você aprova** → executar → conferir.
 
-- encontrar anúncios que gastam sem vender e propor pausar;
-- propor aumentar ou reduzir orçamento, com base no custo por venda;
-- duplicar o anúncio campeão para testar variações;
-- criar campanhas, conjuntos e anúncios quando você pedir;
-- aplicar a mudança aprovada e dizer exatamente o que foi alterado.
+**O que ela faz, em ordem:**
+
+1. Lê a configuração e **confere a medição** (se a Meta mostra mais vendas que o checkout, isso vem primeiro).
+2. Lista o que mudou recentemente na conta: muitas mudanças em pouco tempo atrapalham a leitura.
+3. Confere se o link e a promessa de cada anúncio batem com a página.
+4. Classifica cada anúncio: **vencedor**, **em teste**, **perdedor** ou **quebrado**.
+5. Verifica saturação (frequência) e entrega, sem restringir com poucas vendas.
+6. Diagnostica o que falta para escalar, numa lista de prioridades.
+7. Apresenta a proposta (ação, alvo, motivo com o número, risco e como desfazer) e **para**.
+8. Executa só o aprovado, uma mudança por vez, e lê a conta de volta para confirmar.
+9. Registra o antes e o depois ([modelo de registro](skills/lumini-otimizacao-de-campanhas/referencias/registro-modelo.md)).
+
+**Prioridades para escalar (nesta ordem):**
+
+| # | Pergunta | O que fazer |
+|---|---|---|
+| 1 | A medição está correta? | desligar a fonte duplicada de compra |
+| 2 | Há mais de um criativo bom? | criar novas ideias a partir do campeão |
+| 3 | Existe um formato em vídeo curto? | cortar para 20 a 30 segundos, em vertical |
+| 4 | Dá para ganhar mais por venda? | order bump, upsell, brinde |
+| 5 | O checkout está bem ajustado? | meios de pagamento e textos |
+| 6 | A página passa confiança? | remover prova social sem comprovação e corrigir erros de texto |
+| 7 | Há pagamentos pendentes? | recuperar Pix e boleto não pagos |
 
 **Regras para trabalhar com segurança:**
 
@@ -340,7 +444,7 @@ Com o token de gestão e o MCP conectados, o agente deixa de só relatar e passa
 | 6 | Anotar o que mudou, com antes e depois | permite desfazer e aprender |
 | 7 | Definir um limite de gasto na própria conta de anúncios | rede de proteção independente do agente |
 
-As regras 2, 3 e 4 já estão nas skills de métricas e variações. As demais são recomendações: escreva-as nas instruções do seu agente.
+Os valores de decisão (custo por venda alvo e teto, mínimo de gasto para julgar, aumento máximo de orçamento, intervalo entre mudanças) vêm do seu [arquivo de configuração](config/config.exemplo.md). Os valores de exemplo são **sugestões minhas**, não regras da Meta: ajuste ao seu negócio.
 
 **Exemplos de pedido:**
 
@@ -354,41 +458,105 @@ Aprovado: pause os anúncios 3 e 5 e me mostre o antes e depois.
 Duplique o anúncio campeão e crie uma variação só com um gancho novo no título.
 ```
 
+**Sem o modo gestor:** com um token só de leitura, a skill analisa e propõe, e você aplica as mudanças no gerenciador.
+
 ## Fluxo de um dia de trabalho
 
 | Quando | Skill | Pedido |
 |---|---|---|
 | Manhã | Métricas | "Resultado de ontem por posicionamento." |
-| Depois da análise | Modo gestor | "Proponha otimizações. Não altere nada ainda." |
-| Aprovou as otimizações | Modo gestor | "Aprovado, aplique e me mostre o antes e depois." |
+| Depois da análise | Otimização | "Proponha otimizações. Não altere nada ainda." |
+| Aprovou as otimizações | Otimização | "Aprovado, aplique e me mostre o antes e depois." |
 | Quer testar criativos | Variações | "Crie variações do campeão para o que mais vendeu." |
 | Aprovou o plano | Variações | "Aprovado, pode gerar as artes e a copy." |
 | Vai vender em outro idioma | Banners | "Traduza o banner do checkout para o espanhol." |
 
 ## Como adaptar ao seu negócio
 
-Edite os `SKILL.md` conforme a sua realidade:
+Quase tudo se ajusta no [arquivo de configuração](config/config.exemplo.md), sem mexer nas skills:
 
 | Quero mudar | Onde |
 |---|---|
-| Plataforma de vendas usada na conferência | Métricas, passo 6 |
-| Períodos padrão da consulta | Variações, passo 1 |
-| Ganchos das variações | Variações, passo 7 |
-| Formatos de arte | Variações, passo 7 |
-| Dimensões de banner | Banners, passo 3 |
+| Conta, pixel, moeda, fuso | `lumini-config.md`, seção Conta |
+| Plataforma de vendas e como cruzar vendas | `lumini-config.md`, seção Vendas |
+| Metas de custo por venda e limites | `lumini-config.md`, seção Metas e limites |
+| Regras de pausar e escalar | `lumini-config.md`, seção Regras de otimização |
+| Padrão de nomes | `lumini-config.md`, seção Padrão de nomes |
+| Cores e fonte das artes | `lumini-config.md`, seção Criativos, ou as variáveis do modelo |
+| Ganchos das variações | [`ganchos.md`](skills/lumini-variacoes-de-anuncio/referencias/ganchos.md) |
+| Formatos e dimensões de arte | `render.py` (`FORMATOS`) |
+
+## Estrutura do repositório
+
+```
+Lumini-Gestor-de-Trafego/
+├── README.md
+├── CHANGELOG.md
+├── config/
+│   └── config.exemplo.md
+├── docs/
+│   └── armadilhas.md
+├── exemplos/                      # imagens de exemplo
+├── testes/
+│   ├── testar.py                  # testes automáticos
+│   ├── servidor_falso.py          # imita a API da Meta, sem internet
+│   └── prompts-de-teste.md        # pedidos para conferir as skills
+└── skills/
+    ├── lumini-metricas-meta-ads/
+    │   ├── SKILL.md
+    │   └── scripts/insights.py
+    ├── lumini-variacoes-de-anuncio/
+    │   ├── SKILL.md
+    │   ├── scripts/render.py
+    │   ├── assets/criativo.html
+    │   └── referencias/           # ganchos, plano de teste, imagem de base
+    ├── lumini-traducao-de-banners/
+    │   ├── SKILL.md
+    │   ├── scripts/render.py
+    │   ├── assets/banner-checkout.html
+    │   └── referencias/idiomas.md
+    └── lumini-otimizacao-de-campanhas/
+        ├── SKILL.md
+        └── referencias/registro-modelo.md
+```
+
+## Testes
+
+Os scripts têm testes automáticos que **não precisam de internet nem de token real**. Eles usam um servidor de mentira que imita a Graph API.
+
+```bash
+python3 testes/testar.py
+```
+
+O que é conferido:
+
+- o token vai no cabeçalho e **nunca na URL**, nem na segunda página de resultados;
+- o script só faz `GET`;
+- várias páginas de resultado são lidas;
+- a compra repetida em 3 tipos não é somada em dobro nem em triplo;
+- o script tenta de novo depois de um limite de uso;
+- o erro de token inválido explica o que fazer e **não vaza o token**;
+- artes e banners saem nas dimensões exatas, com acentos corretos.
+
+Os testes rodaram em Linux com Python 3.12. No Windows e no macOS, rode o comando acima para conferir no seu computador. Se o teste de renderização for pulado, é porque não há navegador instalado.
+
+Para conferir se o **agente** aciona a skill certa e respeita as regras, use os [prompts de teste](testes/prompts-de-teste.md). Veja também as [armadilhas reais](docs/armadilhas.md) de quem gerencia tráfego.
 
 ## Problemas comuns
 
 | Problema | O que fazer |
 |---|---|
-| Erro de autenticação na API | o token expirou ou não tem acesso à conta; gere outro |
+| Erro de autenticação (código 190) | o token expirou ou não tem acesso à conta; gere outro |
+| Erro de permissão | o usuário do sistema precisa de acesso à conta e de `ads_read` |
 | Resposta vazia | confira a conta, o período e se o usuário do sistema tem acesso a ela |
-| A Meta mostra mais vendas que a plataforma | é comum, porque a Meta duplica compras; a skill mostra os dois números |
-| Letras borradas no banner | o agente deve renderizar o molde HTML em PNG; peça para refazer |
-| Chromium não abre | rode `npx playwright install chromium` |
+| A Meta mostra mais vendas que a plataforma | é comum, porque a Meta duplica compras; veja [as armadilhas](docs/armadilhas.md). O script mostra um aviso |
+| `python3` não encontrado | instale o Python 3.8 ou mais novo, ou use `python` no Windows |
+| Render trava ou não gera imagem | instale o Chromium do Playwright (`npx playwright install chromium`) ou defina `CHROME_PATH` |
+| Letras borradas no banner | o agente deve renderizar o molde HTML em PNG; peça para refazer, com `--escala 2` se preciso |
 | O agente quer editar a campanha sem você pedir | lembre a regra de pedir aprovação; no modo analista, use um token só com `ads_read` |
 | O agente não consegue alterar a campanha | o token precisa de `ads_management` e o usuário do sistema precisa de acesso para gerenciar a conta |
 | O agente pede o token no chat | não envie; configure como variável de ambiente ou cofre |
+| O agente não usa a skill | use as frases dos [prompts de teste](testes/prompts-de-teste.md) e confira se as pastas foram instaladas |
 
 ## Perguntas frequentes
 
@@ -396,19 +564,22 @@ Edite os `SKILL.md` conforme a sua realidade:
 No modo analista, não: o token só lê. No modo gestor, o agente pode alterar campanhas, mas apenas quando você pede e aprova.
 
 **Preciso saber programar?**
-Não. Você cria o app e o token uma vez e depois conversa com o agente.
+Não. Você cria o app e o token uma vez, preenche o arquivo de configuração e depois conversa com o agente.
 
 **Preciso criar um app na Meta?**
 Sim, o token do usuário do sistema nasce de um app. Veja o [Passo 1](#passo-1-criar-o-app-e-o-token-da-meta).
 
 **O token fica no repositório?**
-Não, e nunca deve ficar. Aqui só existe o nome da variável.
+Não, e nunca deve ficar. Aqui só existe o nome da variável. O arquivo de configuração preenchido também é ignorado pelo Git.
 
 **Funciona fora do Brasil?**
-Sim, ajustando a moeda, o idioma e a plataforma de vendas nos `SKILL.md`.
+Sim, ajustando a moeda, o idioma e a plataforma de vendas na configuração. O [guia de idiomas](skills/lumini-traducao-de-banners/referencias/idiomas.md) ajuda nos banners.
 
 **Posso usar com outra plataforma além da Meta?**
 Estas skills são para Meta Ads.
+
+**Os números de decisão vêm de onde?**
+Do seu arquivo de configuração. Os valores de exemplo são sugestões, não regras da Meta.
 
 ## Aviso
 

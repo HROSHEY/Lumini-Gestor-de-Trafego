@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Criativo</title>
+<!--
+  Modelo de criativo estático. Renderize com scripts/render.py.
+  Marcadores entre chaves duplas: CHAVE ou CHAVE|padrão.
+  TITULO (obrigatório) · SUBTITULO · SELO · PRECO_DE · PRECO · CTA · IMAGEM (arquivo, sem texto dentro)
+  COR_FUNDO · COR_DESTAQUE · COR_TEXTO · FONTE
+  Áreas seguras: 9x16 deixa 250px livres no topo e 340px embaixo (interface do Stories/Reels).
+-->
+<style>
+  :root {
+    --fundo: {{COR_FUNDO|#0F172A}};
+    --destaque: {{COR_DESTAQUE|#3B82F6}};
+    --apoio: {{COR_APOIO|#22C55E}};
+    --texto: {{COR_TEXTO|#FFFFFF}};
+    --fonte: {{FONTE|"Segoe UI", "Helvetica Neue", Arial, sans-serif}};
+    --topo: 60px; --base: 70px; --lateral: 72px;
+    --t-titulo: 78px; --t-sub: 38px; --t-preco: 96px; --t-cta: 42px;
+  }
+  .f-4x5 { --topo: 70px; --base: 90px; --t-titulo: 88px; --t-sub: 40px; --t-preco: 104px; --t-cta: 44px; }
+  .f-9x16 { --topo: 250px; --base: 340px; --lateral: 80px; --t-titulo: 100px; --t-sub: 46px; --t-preco: 120px; --t-cta: 52px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: {{LARGURA}}px; height: {{ALTURA}}px; overflow: hidden; background: var(--fundo); }
+  body { position: relative; font-family: var(--fonte); color: var(--texto); }
+  .imagem { position: absolute; inset: 0; background-color: var(--fundo); background-image: {{IMAGEM_CSS}}, linear-gradient(135deg, var(--fundo) 0%, color-mix(in srgb, var(--destaque) 55%, var(--fundo)) 100%); background-size: cover; background-position: center; }
+  .imagem::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.45) 50%, rgba(0,0,0,.88) 100%); }
+  .area { position: absolute; left: var(--lateral); right: var(--lateral); top: var(--topo); bottom: var(--base); display: flex; flex-direction: column; justify-content: flex-end; gap: 26px; }
+  .selo { align-self: flex-start; background: var(--apoio); color: #04130A; font-weight: 800; font-size: calc(var(--t-sub) * .75); letter-spacing: .04em; text-transform: uppercase; padding: 10px 22px; border-radius: 999px; }
+  .titulo { font-weight: 900; font-size: var(--t-titulo); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 4px 24px rgba(0,0,0,.45); }
+  .sub { font-weight: 500; font-size: var(--t-sub); line-height: 1.25; opacity: .95; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
+  .preco-bloco { display: flex; align-items: baseline; gap: 22px; }
+  .de { font-size: calc(var(--t-preco) * .42); text-decoration: line-through; opacity: .75; }
+  .preco { font-size: var(--t-preco); font-weight: 900; color: var(--apoio); line-height: 1; }
+  .cta { align-self: flex-start; background: var(--destaque); color: #FFFFFF; font-weight: 800; font-size: var(--t-cta); padding: 26px 54px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .selo:empty, .sub:empty, .de:empty, .preco:empty { display: none; }
+</style>
+</head>
+<body class="{{FORMATO}}">
+  <div class="imagem"></div>
+  <div class="area">
+    <div class="selo">{{SELO|}}</div>
+    <div class="titulo">{{TITULO}}</div>
+    <div class="sub">{{SUBTITULO|}}</div>
+    <div class="preco-bloco"><span class="de">{{PRECO_DE|}}</span><span class="preco">{{PRECO|}}</span></div>
+    <div class="cta">{{CTA|Saiba mais}}</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# dados da sua conta e segredos nunca vão para o repositório
+config/config.md
+lumini-config.md
+*.env
+.env*
+*token*
+!testes/servidor_falso.py
+
+# arquivos temporários
+.lumini-render-*.html
+lumini-perfil-*/
+__pycache__/
+*.pyc
+registros/
