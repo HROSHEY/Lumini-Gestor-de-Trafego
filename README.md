@@ -8,6 +8,7 @@
 
 ## Sumário
 
+- [Recomendo usar com o OpenBot](#recomendo-usar-com-o-openbot)
 - [O que tem aqui](#o-que-tem-aqui)
 - [Como as skills trabalham juntas](#como-as-skills-trabalham-juntas)
 - [Regras de segurança embutidas](#regras-de-segurança-embutidas)
@@ -24,6 +25,21 @@
 - [Problemas comuns](#problemas-comuns)
 - [Perguntas frequentes](#perguntas-frequentes)
 - [Aviso](#aviso)
+
+---
+
+## Recomendo usar com o OpenBot
+
+Estas skills foram feitas para agentes do **[OpenBot](https://openbot.run)** e é nele que eu uso. Ele é um aplicativo gratuito para computador que roda agentes de IA como uma equipe, usando o plano do ChatGPT, Claude, Gemini ou Grok que você já paga, ou um modelo próprio.
+
+Por que combina com este pacote:
+
+- cada agente tem a sua pasta de trabalho e o seu cofre de segredos, então o token da Meta fica guardado à parte;
+- o agente tem acesso a terminal, navegador e leitura de imagens, que são os requisitos das skills;
+- dá para agendar rotinas, como "resultado de ontem" todos os dias de manhã;
+- código e site: [github.com/nightly-labs/openbot](https://github.com/nightly-labs/openbot).
+
+As skills também funcionam em outros agentes. O passo a passo de cada um está em [Instalar as skills](#passo-3-instalar-as-skills).
 
 ---
 
@@ -299,4 +315,4 @@ Estas skills são para Meta Ads.
 
 ---
 
-**Lumini Gestor de Tráfego** · Gostou? Deixe uma ⭐ no repositório e compartilhe com quem anuncia.
+**Lumini Gestor de Tráfego** · Gostou? Deixe uma ⭐ no repositório, compartilhe com quem anuncia e **siga [@lumina_company](https://www.instagram.com/lumina_company/)**.
