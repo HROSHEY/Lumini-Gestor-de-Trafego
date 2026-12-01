@@ -4,6 +4,14 @@
 
 **Para:** OpenBot, Claude Code e qualquer agente que aceite skills ou instruções personalizadas · **Idioma:** português
 
+> ### 🔔 O pedágio é um só
+>
+> Este material é **100% gratuito**, e eu não cobro nada por ele. Em troca, peço só uma coisa:
+>
+> **👉 Siga [@lumina_company](https://www.instagram.com/lumina_company/) no Instagram.**
+>
+> Lá eu compartilho mais skills, agentes e estratégias de venda online.
+
 ---
 
 ## Sumário
