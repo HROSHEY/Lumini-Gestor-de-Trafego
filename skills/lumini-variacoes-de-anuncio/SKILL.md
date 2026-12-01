@@ -1,11 +1,11 @@
 ---
 name: lumini-variacoes-de-anuncio
-description: Cria variações de criativo (arte e copy) a partir do anúncio campeão, para feed, quadrado, 4:5 e stories/reels, sempre depois de conferir conta, página e checkout e de você aprovar o plano. Use quando a pessoa pedir "cria uma variação", "novos criativos", "refaz essa arte", "copy para esse anúncio", "preciso de escala com criativos" ou "gera a imagem do anúncio".
+description: Cria variações de criativo (arte e copy) a partir do anúncio campeão, para feed, quadrado, 4:5 e stories/reels, sempre depois de conferir conta, página e checkout e de o plano ser aprovado por você (ou seguir os limites do modo autônomo). Use quando a pessoa pedir "cria uma variação", "novos criativos", "refaz essa arte", "copy para esse anúncio", "preciso de escala com criativos" ou "gera a imagem do anúncio".
 ---
 
 # Variações de anúncio a partir do campeão
 
-Toda variação parte do criativo que **já vende**. Nada é gerado antes de o plano ser aprovado, e nada é publicado na Meta sem pedido.
+Toda variação parte do criativo que **já vende**. No nível **aprovar**, nada é gerado antes de o plano ser aprovado. No nível **autônomo**, o plano é registrado e segue dentro dos limites da configuração. **Publicar** é com a skill `lumini-publicacao-de-anuncios`.
 
 ## Antes de começar
 
@@ -22,7 +22,7 @@ Toda variação parte do criativo que **já vende**. Nada é gerado antes de o p
    - Armadilha: a promessa da copy precisa bater com a página (por exemplo, falar de WhatsApp no texto e de Facebook na página derruba a conversão). Corrija antes de criar artes novas.
 4. **Conferir o checkout.** Abra o link do botão e verifique forma de pagamento padrão, **preço final com taxas** e campos exigidos. Alguns checkouts somam uma taxa ao valor exibido: a arte deve mostrar o que o cliente paga.
 5. **Conferir preço e histórico.** Use "de R$ X por R$ Y" somente se o preço antigo foi praticado. Se não, "Por apenas R$ Y".
-6. **Apresentar o plano e esperar a aprovação.** Use o modelo de `referencias/plano-de-teste.md`: diagnóstico, o que está no ar, **uma** mudança, hipótese, métrica, orçamento do teste e regra de pausa. Não gere arte antes do aval.
+6. **Apresentar o plano.** Use o modelo de `referencias/plano-de-teste.md`: diagnóstico, o que está no ar, **uma** mudança, hipótese, métrica, orçamento do teste e regra de pausa. No nível **aprovar**, espere o aval antes de gerar arte. No **autônomo**, registre o plano e siga, respeitando `maximo_de_anuncios_novos_por_dia`.
 7. **Gerar a imagem de base (opcional).** Se a configuração indicar o Gemini (assinatura conectada ou API), peça a ele a **imagem de fundo**, seguindo `referencias/imagem-base.md`: sem texto, com espaço livre para o título e nas proporções certas. Guarde a chave da API no cofre, nunca no chat.
 8. **Montar a arte em HTML e renderizar.** Parta do campeão: mantenha estrutura, painel, cores, fontes e tom, e mude só o gancho do título e do subtítulo (veja `referencias/ganchos.md`). Uma variável por vez.
 
@@ -38,7 +38,7 @@ Toda variação parte do criativo que **já vende**. Nada é gerado antes de o p
    - Armadilha: remover um elemento de uma imagem pronta deixa marca com zoom. Monte a arte do zero.
 9. **Escrever a copy a partir do campeão.** Use o texto que vende como modelo: mesma ordem de blocos, mesmo tom e mesmos benefícios, trocando só o gancho da abertura e do título. Não escreva do zero. Entregue **texto principal, título e descrição prontos**, com o CTA exato e instruções de colagem (remover textos extras e manter o CTA alinhado ao objetivo).
 10. **Dar nomes padronizados** a campanha, conjunto e anúncio, seguindo o padrão da configuração. Assim dá para identificar cada variação no relatório.
-11. **Não publique.** Não suba nada na Meta sem pedido explícito, não edite o campeão e informe o que ficou de fora da verificação.
+11. **Entregue ou publique conforme o nível.** Publicar é com a skill `lumini-publicacao-de-anuncios`. No nível analista, ou sem essa skill, entregue o material e não suba nada. Em qualquer nível, não edite o campeão e informe o que ficou de fora da verificação.
 
 ## Regras de saída
 
@@ -54,4 +54,4 @@ Toda variação parte do criativo que **já vende**. Nada é gerado antes de o p
 - A arte mantém a estrutura do campeão, muda só o gancho, não tem erro de texto nem sobreposição e cabe na área segura.
 - As dimensões do PNG são as do formato pedido.
 - A copy segue a estrutura do texto campeão.
-- O plano foi aprovado antes da geração e nada foi publicado sem pedido.
+- O plano foi aprovado (nível aprovar) ou registrado dentro dos limites (autônomo), e nada foi publicado fora do que o nível permite.

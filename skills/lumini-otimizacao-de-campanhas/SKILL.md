@@ -1,11 +1,23 @@
 ---
 name: lumini-otimizacao-de-campanhas
-description: Analisa campanhas da Meta Ads, diagnostica o que está funcionando, propõe otimizações (pausar, escalar, ajustar orçamento, duplicar o campeão) e só executa o que você aprovar. Use quando a pessoa pedir "otimiza a campanha", "vale a pena pausar esse anúncio?", "como escalo?", "preciso de escala", "o que está faltando para vender mais?" ou "aplica essas mudanças".
+description: Analisa campanhas da Meta Ads, diagnostica o que está funcionando, propõe otimizações (pausar, escalar, ajustar orçamento, duplicar o campeão) e executa conforme o nível de autonomia da configuração: com a sua aprovação ou sozinho, dentro de limites. Use quando a pessoa pedir "otimiza a campanha", "vale a pena pausar esse anúncio?", "como escalo?", "preciso de escala", "o que está faltando para vender mais?" ou "aplica essas mudanças".
 ---
 
 # Otimização de campanhas
 
-Fluxo: **analisar → diagnosticar → propor → você aprova → executar → conferir.** O agente nunca altera a conta sem aprovação.
+Fluxo: **analisar → diagnosticar → propor → executar (conforme o nível) → conferir → registrar.**
+
+## Níveis de autonomia (da configuração)
+
+| Nível | O que o agente faz |
+|---|---|
+| **analista** | só analisa e propõe; você aplica no gerenciador |
+| **aprovar** (padrão) | propõe e executa **só o que você aprovar** |
+| **autonomo** | executa sozinho as ações permitidas, **dentro dos limites** da configuração, e relata depois |
+
+**Condições do nível autônomo.** O `interruptor` está `ligado`, **todos os limites** da seção "Autonomia" estão preenchidos e a ação está marcada como permitida (`pode_pausar`, `pode_alterar_orcamento`, `pode_duplicar`). Se faltar algo, trate como **aprovar** e avise. Qualquer ação **fora** da lista permitida vira proposta, e o agente espera o seu "sim", mesmo no autônomo.
+
+No autônomo, **prefira ações reversíveis** (pausar, reduzir, duplicar) e siga as **paradas obrigatórias** da skill `lumini-publicacao-de-anuncios`.
 
 Para ler os números, use a skill `lumini-metricas-meta-ads` (script `insights.py`). Para criar novos criativos, use `lumini-variacoes-de-anuncio`.
 
@@ -16,12 +28,12 @@ Para ler os números, use a skill `lumini-metricas-meta-ads` (script `insights.p
 
 ## Regras que valem sempre
 
-1. **Proponha, espere a aprovação e só então execute.** Pausar, ativar, mudar orçamento, duplicar e criar exigem um "sim" claro.
-2. **Uma mudança por vez**, e respeite o intervalo mínimo entre mudanças da configuração.
+1. **No nível aprovar, proponha, espere a aprovação e só então execute** (um "sim" claro). No autônomo, execute só o que está permitido e dentro dos limites, e transforme o resto em proposta.
+2. **Uma mudança por vez**, e respeite o intervalo mínimo entre mudanças e o `maximo_de_mudancas_por_dia` da configuração.
 3. **Não decida com poucos dados.** Só julgue um anúncio depois do mínimo de gasto da configuração. Não corte público, posicionamento ou horário com amostra pequena.
 4. **A venda confirmada na plataforma de checkout manda**, não a da Meta. Se houver duplicidade, resolva a medição antes de escalar (veja `docs/armadilhas.md`).
 5. **Não crie nada na conta por iniciativa própria** (campanhas, conjuntos, anúncios, conversões, públicos). Só com pedido explícito.
-6. **Não apague.** Pause. Não mexa no campeão sem aprovação.
+6. **Não apague.** Pause. Não mexa no campeão nem em nada de `nunca_mexer_em`, em nenhum nível, sem aprovação.
 7. **Respeite o limite de gasto** da configuração e o limite configurado na própria conta de anúncios.
 8. **Não mude o dia em andamento** como se fosse resultado final.
 
@@ -41,9 +53,9 @@ Para ler os números, use a skill `lumini-metricas-meta-ads` (script `insights.p
 
 5. **Verificar saturação e entrega.** Frequência perto de 1,2 a 1,3 por dia indica que o público não está saturado. Veja a distribuição por posicionamento, idade e gênero, **sem restringir** com poucas vendas.
 6. **Diagnosticar o que falta para escalar.** Use a lista de prioridades abaixo e diga em que ponto o negócio está.
-7. **Apresentar a proposta** no formato abaixo e **parar para a aprovação**.
-8. **Executar só o aprovado**, uma mudança por vez (pelo MCP ou instruindo a pessoa). Depois, **leia a conta de volta** para confirmar que a mudança foi aplicada.
-9. **Registrar** o antes e o depois (veja `referencias/registro-modelo.md`) e combinar quando medir de novo.
+7. **Montar a proposta** no formato abaixo. No nível **aprovar**, **pare para a aprovação**. No **autônomo**, separe as ações permitidas e dentro dos limites das que exigem aprovação.
+8. **Executar** (só o aprovado, ou só o permitido no autônomo), uma mudança por vez, pelo MCP ou instruindo a pessoa. Depois, **leia a conta de volta** para confirmar que a mudança foi aplicada.
+9. **Registrar** o antes e o depois (veja `referencias/registro-modelo.md`), **relatar** o que foi feito e o que ficou esperando aprovação, e combinar quando medir de novo.
 
 ## Prioridades para escalar (nesta ordem)
 
@@ -67,7 +79,7 @@ Só **suba o orçamento** quando houver ao menos um vencedor claro, medição co
 |---|---|---|---|---|---|
 | 1 | pausar / escalar / ajustar / duplicar | nome do anúncio ou conjunto | ex.: gastou X, 0 vendas na plataforma | baixo / médio / alto | reativar / voltar ao valor anterior |
 
-Depois: **"O que NÃO vou alterar"** e **"Posso aplicar a ação 1?"**. Marque dados parciais ou incertos.
+Depois: **"O que NÃO vou alterar"**. No nível aprovar, termine com **"Posso aplicar a ação 1?"**; no autônomo, com **"O que apliquei e o que espera o seu sim"**. Marque dados parciais ou incertos.
 
 ## Verificação antes de entregar
 
@@ -75,5 +87,5 @@ Depois: **"O que NÃO vou alterar"** e **"Posso aplicar a ação 1?"**. Marque d
 - A medição foi conferida e a duplicidade, tratada ou avisada.
 - As regras da configuração foram aplicadas, sem valores inventados.
 - Cada ação tem motivo, risco e forma de desfazer.
-- Nada foi alterado sem aprovação.
+- Nada foi alterado fora do que o nível de autonomia permite (aprovação no nível aprovar, limites no autônomo).
 - Após executar, a conta foi lida de volta e o antes e o depois foram registrados.

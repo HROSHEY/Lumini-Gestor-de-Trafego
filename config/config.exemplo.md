@@ -46,6 +46,41 @@ As skills leem este arquivo antes de agir. Se algum campo obrigatório estiver v
 - escalar_quando: custo por venda abaixo do alvo, com pelo menos 3 vendas confirmadas na plataforma
 - exige_aprovacao_sempre: pausar, ativar, mudar orçamento, duplicar e criar
 
+## Publicação
+
+- pagina_do_facebook: (nome ou ID da página que aparece no anúncio)
+- perfil_do_instagram: (opcional)
+- pagina_de_destino: https://seu-site.com/oferta   # para onde o anúncio leva
+- evento_de_conversao: Purchase
+
+## Autonomia
+
+Aqui você decide **quanto o agente faz sozinho**. O padrão é pedir o seu "sim" para tudo que mexe em verba.
+
+- nivel_de_autonomia: aprovar   # analista = só analisa e propõe | aprovar = executa o que você aprovar | autonomo = age sozinho dentro dos limites abaixo
+- interruptor: ligado   # "desligado" derruba qualquer nível para analista, na hora
+
+### Limites do nível autônomo (TODOS obrigatórios; se faltar algum, o agente volta para "aprovar")
+
+Comece com valores **baixos**. Eles são seus, ajuste conforme ganhar confiança.
+
+- teto_de_gasto_diario_total: 0,00
+- orcamento_maximo_por_anuncio_novo_por_dia: 0,00
+- maximo_de_anuncios_novos_por_dia: 3
+- maximo_de_mudancas_por_dia: 3
+- pode_publicar_anuncios_novos: sim
+- pode_ativar_anuncios_novos: sim
+- pode_criar_campanhas: nao
+- pode_pausar: sim
+- pode_alterar_orcamento: sim
+- pode_duplicar: sim
+- nunca_mexer_em: (nome da campanha ou do anúncio campeão, se quiser protegê-lo)
+- horario_de_trabalho: 08:00-20:00   # fuso da conta. Fora disso o agente só analisa
+- parar_se_custo_por_venda_acima_do_teto_por_dias: 3
+- relatorio: ao final de cada execução, no chat do agente
+
+> Configure também um **limite de gasto na própria conta de anúncios**, na Meta. É a rede de proteção que não depende do agente.
+
 ## Padrão de nomes (opcional)
 
 Separe as partes com `_`. Exemplos genéricos:

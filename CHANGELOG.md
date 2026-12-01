@@ -1,5 +1,22 @@
 # Histórico de versões
 
+## 2.1.0
+
+### Novidades
+- **Níveis de autonomia** (`analista`, `aprovar`, `autonomo`) no arquivo de configuração. O agente passa a poder **trabalhar por você**: no nível autônomo ele cria, publica, pausa e ajusta sozinho, **dentro de limites que você define**, e relata depois.
+- **Nova skill `lumini-publicacao-de-anuncios`:** cria a mídia, o criativo e o anúncio na Meta (sempre **pausado**), confere tudo, evita duplicados e ativa conforme o nível de autonomia. Reprovação da Meta: corrige uma vez, e se persistir, pausa e relata. Nunca tenta contornar a revisão.
+- **Novo script `preparar.py`:** confere as dimensões da imagem (PNG e JPEG), abre a página de destino (segue redirecionamentos) e monta o link com UTM sem sobrescrever os existentes. Bloqueia a publicação com código 2.
+- **Seção Autonomia e Publicação** em `config/config.exemplo.md`: interruptor geral, limites obrigatórios, o que o agente pode e não pode fazer, horário de trabalho e condições de parada.
+- **Paradas obrigatórias:** teto de gasto, restrição na conta, reprovações seguidas, custo por venda acima do teto e erros repetidos do MCP.
+- README com a seção "Um agente completo: pesquisar, pensar, criar e publicar".
+
+### Mudanças
+- As skills de otimização e de variações passam a respeitar o nível de autonomia, em vez de sempre esperar aprovação.
+- O nível autônomo só vale com **todos os limites** preenchidos e o interruptor ligado. Se faltar algum, o agente volta para `aprovar`.
+
+### Testes
+- 12 novos testes do `preparar.py`, rodados com o servidor de mentira: imagem do tamanho errado, página com 404, redirecionamento, JPEG, UTM existente, endereço que não é http e página que não abre.
+
 ## 2.0.0
 
 ### Novidades

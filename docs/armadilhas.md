@@ -43,6 +43,26 @@ Testes de preço no mesmo conjunto dividem o orçamento e ficam sem amostra. Tes
 ### Não restrinja com amostra pequena
 Com poucas vendas, não corte público, posicionamento nem horário. Um posicionamento sem venda com pouco gasto não prova nada.
 
+## Publicação
+
+### Reprovação da Meta
+Leia o motivo. Se for algo claro (texto, imagem, promessa), corrija **uma vez** e reenvie. Se reprovar de novo, **pare**. Trocar palavras só para driblar o filtro, disfarçar o conteúdo ou criar contas e páginas novas aumenta o risco de restrição na conta inteira.
+
+### Duplicar sem necessidade
+Criar o mesmo anúncio várias vezes confunde a medição e pode gerar bloqueio. Leia o que já existe antes de criar.
+
+### Criar ativo
+Um anúncio criado ativo começa a gastar antes de ser conferido. Crie **pausado**, leia de volta e só então ative.
+
+### Mexer no campeão
+O campeão é o que paga as outras tentativas. Duplique e teste ao lado, sem editá-lo.
+
+### Autonomia sem limites
+Um agente que age sozinho precisa de **limites escritos**: teto de gasto, máximo de anúncios por dia, o que pode e o que não pode fazer. Sem eles, volte para o nível em que você aprova. E configure um limite de gasto na própria conta de anúncios.
+
+### Link sem UTM
+Sem o nome do anúncio em `utm_content`, não dá para ligar cada venda ao anúncio que a gerou. O `preparar.py` monta o link certo.
+
 ## Criativo
 
 ### Texto borrado ou com letra errada

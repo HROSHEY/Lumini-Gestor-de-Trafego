@@ -1,8 +1,8 @@
 # Lumini Gestor de Tráfego
 
-> Um **agente gestor de tráfego** para a Meta Ads. Ele **lê os números**, **cria variações de anúncio a partir do campeão**, **refaz banners com texto nítido** e, com o app da Meta configurado, **otimiza as campanhas** da sua conta. Tudo com aprovação sua antes de qualquer mudança que mexa em verba.
+> Um **agente gestor de tráfego** para a Meta Ads. Ele **lê os números**, **cria variações de anúncio a partir do campeão**, **refaz banners com texto nítido** e, com o app da Meta configurado, **otimiza as campanhas e publica os anúncios** da sua conta. Você escolhe quanto ele faz sozinho: só analisar, agir com a sua aprovação ou **trabalhar por você**, dentro dos limites que você definir.
 
-**Para:** OpenBot, Claude Code e qualquer agente que aceite skills ou instruções personalizadas · **Idioma:** português · **Versão:** 2.0.0 ([histórico](CHANGELOG.md))
+**Para:** OpenBot, Claude Code e qualquer agente que aceite skills ou instruções personalizadas · **Idioma:** português · **Versão:** 2.1.0 ([histórico](CHANGELOG.md))
 
 > ### 🔔 O pedágio é um só
 >
@@ -17,8 +17,9 @@
 ## Sumário
 
 - [Recomendo usar com o OpenBot](#recomendo-usar-com-o-openbot)
+- [Um agente completo: pesquisar, pensar, criar e publicar](#um-agente-completo-pesquisar-pensar-criar-e-publicar)
 - [O que tem aqui](#o-que-tem-aqui)
-- [Dois modos: analista e gestor](#dois-modos-analista-e-gestor)
+- [Níveis de autonomia](#níveis-de-autonomia)
 - [Como as skills trabalham juntas](#como-as-skills-trabalham-juntas)
 - [Regras de segurança embutidas](#regras-de-segurança-embutidas)
 - [Requisitos](#requisitos)
@@ -31,6 +32,7 @@
 - [Skill 2: Variações de anúncio](#skill-2-variações-de-anúncio)
 - [Skill 3: Tradução de banners](#skill-3-tradução-de-banners)
 - [Skill 4: Otimização de campanhas](#skill-4-otimização-de-campanhas)
+- [Skill 5: Publicação de anúncios](#skill-5-publicação-de-anúncios)
 - [Fluxo de um dia de trabalho](#fluxo-de-um-dia-de-trabalho)
 - [Como adaptar ao seu negócio](#como-adaptar-ao-seu-negócio)
 - [Estrutura do repositório](#estrutura-do-repositório)
@@ -54,6 +56,19 @@ Por que combina com este pacote:
 
 As skills também funcionam em outros agentes. O passo a passo de cada um está em [Instalar as skills](#passo-4-instalar-as-skills).
 
+## Um agente completo: pesquisar, pensar, criar e publicar
+
+A ideia é ter um agente que **trabalha por você**, não só um relatório. Cada etapa tem a sua skill:
+
+| Etapa | O que o agente faz | Skill |
+|---|---|---|
+| **Pesquisar** | acha ofertas que estão escalando e lê o resultado das suas campanhas | [Lumina Miner](https://github.com/HROSHEY/Lumina-Miner) e Métricas |
+| **Pensar** | diagnostica, decide o que pausar, escalar ou testar | Otimização |
+| **Criar** | faz as artes, a copy e os banners | Variações e Banners |
+| **Publicar** | sobe os anúncios, confere e ativa | Publicação |
+
+Você escolhe, no [arquivo de configuração](config/config.exemplo.md), **quanto ele faz sozinho** (veja [Níveis de autonomia](#níveis-de-autonomia)).
+
 ## O que tem aqui
 
 | Skill | Pasta | O que faz |
@@ -61,7 +76,8 @@ As skills também funcionam em outros agentes. O passo a passo de cada um está 
 | Métricas da Meta Ads | [`skills/lumini-metricas-meta-ads`](skills/lumini-metricas-meta-ads/SKILL.md) | Consulta gasto, vendas, custo por venda e posicionamentos pela Graph API, só leitura, e confere com a plataforma de vendas |
 | Variações de anúncio | [`skills/lumini-variacoes-de-anuncio`](skills/lumini-variacoes-de-anuncio/SKILL.md) | Analisa conta, página e checkout, apresenta um plano e, após aprovação, cria artes e copy a partir do campeão |
 | Tradução de banners | [`skills/lumini-traducao-de-banners`](skills/lumini-traducao-de-banners/SKILL.md) | Traduz ou refaz o texto de banners e topos de checkout, com letras nítidas e dimensões exatas |
-| Otimização de campanhas | [`skills/lumini-otimizacao-de-campanhas`](skills/lumini-otimizacao-de-campanhas/SKILL.md) | Diagnostica, propõe (pausar, escalar, ajustar, duplicar) e só executa o que você aprovar |
+| Otimização de campanhas | [`skills/lumini-otimizacao-de-campanhas`](skills/lumini-otimizacao-de-campanhas/SKILL.md) | Diagnostica, propõe (pausar, escalar, ajustar, duplicar) e executa conforme o nível de autonomia: com a sua aprovação ou sozinho, dentro de limites |
+| Publicação de anúncios | [`skills/lumini-publicacao-de-anuncios`](skills/lumini-publicacao-de-anuncios/SKILL.md) | Cria e publica anúncios na Meta: cria pausado, confere, e ativa com a sua aprovação ou sozinho, dentro de limites |
 
 Além das skills, o repositório traz:
 
@@ -70,41 +86,58 @@ Além das skills, o repositório traz:
 | [`config/config.exemplo.md`](config/config.exemplo.md) | Arquivo de configuração da sua conta (metas, regras, plataforma de vendas), sem expor seus dados |
 | `scripts/insights.py` | Consulta à Meta pronta e testada, só leitura |
 | `scripts/render.py` | Renderiza arte e banner em PNG nas dimensões exatas |
+| `scripts/preparar.py` | Confere a imagem e a página de destino e monta o link com UTM, antes de publicar |
 | `assets/criativo.html` e `assets/banner-checkout.html` | Modelos prontos de arte |
 | [`docs/armadilhas.md`](docs/armadilhas.md) | Lições reais sobre medição, campanha, criativo e segurança |
 | [`testes/`](testes/prompts-de-teste.md) | Testes automáticos e prompts para conferir as skills |
 
-## Dois modos: analista e gestor
+## Níveis de autonomia
 
-O mesmo agente pode trabalhar em dois níveis, conforme a permissão do token que você der a ele:
+Você decide quanto o agente faz **sozinho**, no campo `nivel_de_autonomia` do [arquivo de configuração](config/config.exemplo.md):
 
-| | **Modo analista** | **Modo gestor** |
-|---|---|---|
-| O que faz | lê resultados, cria artes e copy, traduz banners | tudo do analista, e também **altera as campanhas** (pausar, ativar, ajustar orçamento, duplicar, criar) |
-| Permissão do token | `ads_read` | `ads_read` + `ads_management` |
-| Risco | baixo: não consegue mexer na conta | **mexe em dinheiro**: use as regras da [skill de otimização](#skill-4-otimização-de-campanhas) |
-| Recomendado para | começar e testar | quando você já confia nas análises do agente |
+| | **analista** | **aprovar** (padrão) | **autonomo** |
+|---|---|---|---|
+| Permissão do token | `ads_read` | `ads_read` + `ads_management` | `ads_read` + `ads_management` |
+| Lê e analisa | sim | sim | sim |
+| Cria arte e copy | sim | sim | sim |
+| Publica anúncios | não: você sobe | cria **pausado** e espera o seu "pode ativar" | cria, confere e **ativa sozinho** |
+| Pausa, escala e ajusta | só propõe | executa o que você aprovar | executa sozinho o que for permitido |
+| Quando avisa | antes de tudo | antes de cada ação | **depois**, num relatório |
+| Risco | baixo | médio | **mexe em dinheiro sozinho** |
 
-O jeito completo de usar este repositório é o **modo gestor**: o agente analisa, propõe, você aprova e ele executa.
+**O objetivo é o agente trabalhar por você.** Por isso o nível **autônomo** existe: ele analisa, cria, publica e otimiza sem você apertar nenhum botão. Mas ele só liga com **limites seus**, todos obrigatórios:
+
+- teto de gasto por dia e orçamento máximo por anúncio novo;
+- máximo de anúncios novos e de mudanças por dia;
+- o que ele **pode** fazer (publicar, ativar, pausar, alterar orçamento, duplicar, criar campanha);
+- o que ele **nunca** toca (por exemplo, o campeão);
+- horário de trabalho e condições de parada.
+
+Se faltar qualquer limite, ou se o **interruptor** estiver desligado, o agente volta sozinho para o nível **aprovar**.
+
+**Como ligar o autônomo com segurança:**
+
+1. Rode alguns dias no nível **aprovar** e confira se as propostas fazem sentido.
+2. Preencha os limites com valores **baixos** e vá subindo conforme ganhar confiança.
+3. Configure também um **limite de gasto na própria conta de anúncios**, na Meta. É a rede de proteção que não depende do agente.
+4. Leia o relatório que o agente entrega ao final de cada execução.
+5. Para parar tudo na hora, mude o `interruptor` para `desligado`.
 
 ## Como as skills trabalham juntas
 
 ```
-   MÉTRICAS            OTIMIZAÇÃO            VARIAÇÕES              BANNERS
- ┌────────────┐     ┌──────────────┐     ┌───────────────┐     ┌──────────────┐
- │ o que está │ ──► │ o que fazer  │ ──► │ novos         │ ──► │ adaptar      │
- │ vendendo?  │     │ agora?       │     │ criativos     │     │ textos/idioma│
- └────────────┘     └──────────────┘     └───────────────┘     └──────────────┘
-  só leitura         proposta + sua        plano + sua          molde HTML → PNG
-                     aprovação             aprovação
+  MÉTRICAS ──► OTIMIZAÇÃO ──► VARIAÇÕES ──► BANNERS ──► PUBLICAÇÃO
+  o que está   o que fazer     novos         adaptar      subir, conferir
+  vendendo?    agora?          criativos     idioma       e ativar
 ```
 
-1. **Métricas** mostram qual anúncio vende e qual não vende.
-2. **Otimização** propõe pausar, escalar ou ajustar, e executa só o que você aprovar.
-3. **Variações** criam novos criativos a partir do campeão, depois que você aprova o plano.
+1. **Métricas** mostram qual anúncio vende e qual não vende (só leitura).
+2. **Otimização** decide o que pausar, escalar ou testar.
+3. **Variações** criam novos criativos a partir do campeão.
 4. **Banners** ajustam as peças para outro idioma ou formato, sem borrar o texto.
+5. **Publicação** sobe os anúncios, confere e ativa.
 
-Você pode usar cada skill sozinha.
+Em cada passo que mexe na conta, o **nível de autonomia** decide se o agente espera o seu "sim" ou age sozinho dentro dos limites. Você pode usar cada skill sozinha.
 
 ## Regras de segurança embutidas
 
@@ -112,14 +145,19 @@ Estas regras já estão escritas nas skills e nos scripts:
 
 | Regra | Onde |
 |---|---|
-| No modo analista, só lê a conta. No modo gestor, só cria, pausa ou edita com pedido explícito e aprovação | Métricas e Otimização |
+| No nível analista, só lê. No aprovar, só altera com o seu "sim". No autônomo, só age dentro dos limites que você definiu | Todas |
+| O nível autônomo só liga com **todos os limites** preenchidos e o interruptor ligado; senão volta para aprovar | Publicação e Otimização |
+| Anúncios novos são criados **pausados** e conferidos antes de ativar | Publicação |
+| O script de conferência bloqueia imagem do tamanho errado e página de destino que não abre | `preparar.py` |
+| Nunca tenta contornar a revisão da Meta, nunca apaga e não toca no campeão | Publicação e Otimização |
+| Paradas obrigatórias: teto de gasto, restrição na conta, reprovações seguidas e custo acima do teto | Publicação |
 | O token **nunca** é impresso, repetido no chat nem gravado em arquivo | Todas |
 | O token vai no **cabeçalho** da requisição, nunca na URL | `insights.py` |
 | O script só faz requisições `GET` e recusa seguir um link de outro servidor | `insights.py` |
 | Código roda em diretório temporário e com `python3 -I` (modo isolado) | Métricas e Variações |
 | A página de vendas é lida sem executar scripts | Variações |
-| Nenhuma arte é gerada antes de você aprovar o plano | Variações |
-| Nada é publicado na Meta sem pedido | Variações e Otimização |
+| No nível aprovar, nenhuma arte é gerada antes de você aprovar o plano | Variações |
+| Nada é publicado fora do que o nível de autonomia permite | Variações, Otimização e Publicação |
 | Nada é enviado a checkouts ou gerenciadores sem pedido | Banners |
 | Uma mudança por vez, com intervalo mínimo entre mudanças | Otimização |
 | O que não foi verificado é dito como não verificado | Todas |
@@ -202,7 +240,7 @@ As skills leem um arquivo com os dados da **sua** operação: conta de anúncios
    2. como `lumini-config.md` na pasta de trabalho do agente;
    3. em `~/.lumini/config.md` (no Windows, `%USERPROFILE%\.lumini\config.md`).
 
-Se faltar algum campo, o agente pergunta e oferece salvar a resposta. **Não publique o arquivo preenchido:** o `.gitignore` já o ignora.
+Se faltar algum campo, o agente pergunta e oferece salvar a resposta. A seção **Autonomia** define o que ele pode fazer sozinho. **Não publique o arquivo preenchido:** o `.gitignore` já o ignora.
 
 ## Passo 4: instalar as skills
 
@@ -406,7 +444,7 @@ Troque o preço do banner e mantenha o resto igual.
 
 **Quando usar:** quando você quer decidir o que fazer com as campanhas. Frases que acionam: "otimiza a campanha", "vale a pena pausar esse anúncio?", "como escalo?", "o que está faltando para vender mais?".
 
-**Fluxo:** analisar → diagnosticar → propor → **você aprova** → executar → conferir.
+**Fluxo:** analisar → diagnosticar → propor → executar (**com a sua aprovação**, ou sozinho no nível autônomo) → conferir → registrar.
 
 **O que ela faz, em ordem:**
 
@@ -436,7 +474,7 @@ Troque o preço do banner e mantenha o resto igual.
 
 | # | Regra | Por quê |
 |---|---|---|
-| 1 | O agente propõe, você aprova e só então ele executa | alterações afetam a verba |
+| 1 | No nível aprovar, o agente propõe, você aprova e só então ele executa. No autônomo, ele só age dentro dos limites | alterações afetam a verba |
 | 2 | Uma mudança por vez | assim dá para saber o que causou o resultado |
 | 3 | Não cortar anúncio com poucos dados | evita matar um anúncio bom cedo demais |
 | 4 | Confirmar as vendas na sua plataforma de checkout | a Meta costuma contar compra em duplicidade |
@@ -460,6 +498,52 @@ Duplique o anúncio campeão e crie uma variação só com um gancho novo no tí
 
 **Sem o modo gestor:** com um token só de leitura, a skill analisa e propõe, e você aplica as mudanças no gerenciador.
 
+## Skill 5: Publicação de anúncios
+
+**Quando usar:** para levar o material pronto para dentro da Meta. Frases que acionam: "sobe esse anúncio", "publica", "põe no ar", "cria a campanha com esses criativos". Também é chamada pela rotina quando há criativos novos.
+
+**Depende do nível de autonomia:**
+
+| Nível | O que acontece |
+|---|---|
+| analista | o agente entrega o material e o passo a passo para você subir |
+| aprovar | cria tudo **pausado**, mostra o resumo e espera o seu "pode ativar" |
+| autonomo | cria, confere e **ativa sozinho**, dentro dos limites, e relata depois |
+
+**O que ela faz, em ordem:**
+
+1. Lê a configuração e o interruptor.
+2. Confere os **limites do dia** (anúncios novos, mudanças, gasto) pelo histórico de atividades da conta.
+3. Roda o `preparar.py`: confere a imagem, abre a página de destino e monta o link com UTM.
+4. Confere se o **preço da arte** é o do checkout e se a **promessa** bate com a página.
+5. Evita duplicados e **nunca edita o campeão**.
+6. Cria a mídia, o criativo e o anúncio, **pausado**, com os nomes padronizados.
+7. Lê de volta tudo o que criou e confere o status de revisão da Meta.
+8. Ativa conforme o nível (com o seu "sim", ou sozinho se tudo estiver dentro dos limites).
+9. Registra e relata ([checklist e relatório](skills/lumini-publicacao-de-anuncios/referencias/checklist-e-relatorio.md)).
+
+**O script `preparar.py`:**
+
+```bash
+python3 -I scripts/preparar.py --imagem arte.png --formato 4x5 --url https://seu-site.com/oferta \
+  --campanha BR_VENDAS_OFERTA-A_01-12 --anuncio AD02_IMG_GANCHO-DINHEIRO_V1
+```
+
+Ele sai com código 2 e **bloqueia a publicação** se a imagem tiver o tamanho errado ou a página não abrir. Não sobrescreve UTM que já existam no link.
+
+**Paradas obrigatórias no nível autônomo:** o gasto do dia chegou ao teto; a conta ou a página recebeu restrição; duas reprovações seguidas; custo por venda acima do teto por dias seguidos; o MCP errou 3 vezes; a ação não está na lista de permitidas; dados inconsistentes.
+
+**Se a Meta reprovar:** a skill lê o motivo, corrige **uma vez** o que for claramente o problema e reenvia. Se reprovar de novo, **pausa e relata**. Ela **nunca tenta contornar a revisão** da Meta.
+
+**Exemplos de pedido:**
+
+```
+Publique as 3 variações aprovadas no conjunto do campeão, pausadas, e me mostre o resumo.
+```
+```
+Execute a rotina: meça, otimize, crie 2 variações do campeão e publique dentro dos limites.
+```
+
 ## Fluxo de um dia de trabalho
 
 | Quando | Skill | Pedido |
@@ -470,6 +554,8 @@ Duplique o anúncio campeão e crie uma variação só com um gancho novo no tí
 | Quer testar criativos | Variações | "Crie variações do campeão para o que mais vendeu." |
 | Aprovou o plano | Variações | "Aprovado, pode gerar as artes e a copy." |
 | Vai vender em outro idioma | Banners | "Traduza o banner do checkout para o espanhol." |
+| Quer subir os criativos | Publicação | "Publique as variações aprovadas, pausadas, e me mostre o resumo." |
+| Rotina diária (nível autônomo) | Todas | "Execute a rotina: meça, otimize, crie variações e publique dentro dos limites." |
 
 ## Como adaptar ao seu negócio
 
@@ -515,9 +601,13 @@ Lumini-Gestor-de-Trafego/
     │   ├── scripts/render.py
     │   ├── assets/banner-checkout.html
     │   └── referencias/idiomas.md
-    └── lumini-otimizacao-de-campanhas/
+    ├── lumini-otimizacao-de-campanhas/
+    │   ├── SKILL.md
+    │   └── referencias/registro-modelo.md
+    └── lumini-publicacao-de-anuncios/
         ├── SKILL.md
-        └── referencias/registro-modelo.md
+        ├── scripts/preparar.py
+        └── referencias/checklist-e-relatorio.md
 ```
 
 ## Testes
@@ -536,7 +626,8 @@ O que é conferido:
 - a compra repetida em 3 tipos não é somada em dobro nem em triplo;
 - o script tenta de novo depois de um limite de uso;
 - o erro de token inválido explica o que fazer e **não vaza o token**;
-- artes e banners saem nas dimensões exatas, com acentos corretos.
+- artes e banners saem nas dimensões exatas, com acentos corretos;
+- o `preparar.py` bloqueia imagem do tamanho errado e página que não abre, segue redirecionamentos, lê PNG e JPEG, não sobrescreve UTM e recusa endereços que não são http ou https.
 
 Os testes rodaram em Linux com Python 3.12. No Windows e no macOS, rode o comando acima para conferir no seu computador. Se o teste de renderização for pulado, é porque não há navegador instalado.
 
@@ -556,12 +647,18 @@ Para conferir se o **agente** aciona a skill certa e respeita as regras, use os 
 | O agente quer editar a campanha sem você pedir | lembre a regra de pedir aprovação; no modo analista, use um token só com `ads_read` |
 | O agente não consegue alterar a campanha | o token precisa de `ads_management` e o usuário do sistema precisa de acesso para gerenciar a conta |
 | O agente pede o token no chat | não envie; configure como variável de ambiente ou cofre |
+| O agente não publica sozinho | confira `nivel_de_autonomia: autonomo`, o `interruptor: ligado` e se **todos** os limites da seção Autonomia estão preenchidos |
+| O `preparar.py` bloqueou o anúncio | veja o motivo no JSON: imagem do tamanho errado ou página de destino que não abre. Corrija e rode de novo |
+| Anúncio reprovado pela Meta | a skill corrige uma vez e reenvia; se reprovar de novo, pausa e relata. Leia o motivo na Meta |
 | O agente não usa a skill | use as frases dos [prompts de teste](testes/prompts-de-teste.md) e confira se as pastas foram instaladas |
 
 ## Perguntas frequentes
 
 **Elas mexem nas minhas campanhas?**
-No modo analista, não: o token só lê. No modo gestor, o agente pode alterar campanhas, mas apenas quando você pede e aprova.
+No nível analista, não: o token só lê. No aprovar, só com o seu "sim". No autônomo, o agente age sozinho, mas só dentro dos limites que você definiu.
+
+**O agente sobe anúncios sozinho?**
+Sim, no nível **autônomo**, com todos os limites preenchidos. Ele cria pausado, confere tudo, ativa se estiver dentro dos limites e relata depois. No nível aprovar, ele cria pausado e espera o seu "pode ativar". Veja [Skill 5](#skill-5-publicação-de-anúncios).
 
 **Preciso saber programar?**
 Não. Você cria o app e o token uma vez, preenche o arquivo de configuração e depois conversa com o agente.
@@ -587,7 +684,8 @@ Do seu arquivo de configuração. Os valores de exemplo são sugestões, não re
 - Respeite as políticas de publicidade da Meta e as leis aplicáveis.
 - Não há promessa de resultado, de vendas ou de lucro.
 - Revise o plano de testes antes de aprovar qualquer gasto.
-- No modo gestor, o agente mexe em dinheiro de verdade. Comece com orçamento baixo e limite de gasto na conta.
+- No modo gestor, o agente mexe em dinheiro de verdade. No nível autônomo, ele faz isso **sozinho**. Comece com limites baixos, rode antes no nível aprovar e tenha um limite de gasto na própria conta de anúncios.
+- A Meta revisa os anúncios e pode restringir contas. O agente não tenta contornar a revisão, e você continua responsável pelo que é publicado.
 
 ---
 

@@ -18,6 +18,7 @@ import servidor_falso as falso  # noqa: E402
 
 INSIGHTS = RAIZ / "skills" / "lumini-metricas-meta-ads" / "scripts" / "insights.py"
 RENDER = RAIZ / "skills" / "lumini-variacoes-de-anuncio" / "scripts" / "render.py"
+PREPARAR = RAIZ / "skills" / "lumini-publicacao-de-anuncios" / "scripts" / "preparar.py"
 CRIATIVO = RAIZ / "skills" / "lumini-variacoes-de-anuncio" / "assets" / "criativo.html"
 BANNER = RAIZ / "skills" / "lumini-traducao-de-banners" / "assets" / "banner-checkout.html"
 
@@ -117,11 +118,75 @@ def testar_render():
     verifica(r.returncode != 0, "recusa imagem que não existe")
 
 
+def png_falso(caminho, largura, altura):
+    """PNG mínimo: o script só lê o cabeçalho (assinatura e IHDR)."""
+    assinatura = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+    cab = assinatura + (13).to_bytes(4, "big") + b"IHDR" + largura.to_bytes(4, "big") + altura.to_bytes(4, "big") + bytes([8, 2, 0, 0, 0]) + bytes(4)
+    pathlib.Path(caminho).write_bytes(cab)
+
+
+def jpeg_falso(caminho, largura, altura):
+    sof = bytes([0xFF, 0xC0]) + (17).to_bytes(2, "big") + bytes([8]) + altura.to_bytes(2, "big") + largura.to_bytes(2, "big") + bytes([3, 1, 0x11, 0, 2, 0x11, 1, 3, 0x11, 1])
+    pathlib.Path(caminho).write_bytes(bytes([0xFF, 0xD8]) + sof + bytes([0xFF, 0xD9]))
+
+
+def testar_preparar(base):
+    pasta = pathlib.Path(tempfile.mkdtemp())
+    p4x5, p1x1, j4x5 = pasta / "a.png", pasta / "b.png", pasta / "c.jpg"
+    png_falso(p4x5, 1080, 1350)
+    png_falso(p1x1, 1080, 1080)
+    jpeg_falso(j4x5, 1080, 1350)
+    ok_url = base + "/destino/ok"
+
+    r = rodar(PREPARAR, ["--imagem", str(p4x5), "--formato", "4x5", "--url", ok_url, "--campanha", "BR_VENDAS_X", "--anuncio", "AD01_IMG_A"])
+    dados = json.loads(r.stdout) if r.stdout.strip() else {}
+    verifica(r.returncode == 0 and dados.get("ok") is True, "preparar: anúncio certo passa (código 0)", r.stderr + r.stdout[-200:])
+    url = dados.get("url_com_utm", "")
+    verifica("utm_campaign=BR_VENDAS_X" in url and "utm_content=AD01_IMG_A" in url and "utm_source=facebook" in url, "preparar: monta o link com UTM", url)
+    verifica(dados.get("imagem", {}).get("dimensoes") == "1080x1350", "preparar: lê as dimensões do PNG")
+
+    r = rodar(PREPARAR, ["--imagem", str(j4x5), "--formato", "4x5", "--url", ok_url])
+    verifica(r.returncode == 0, "preparar: lê as dimensões de um JPEG", r.stderr + r.stdout[-200:])
+
+    r = rodar(PREPARAR, ["--imagem", str(p4x5), "--formato", "4x5", "--url", base + "/destino/redir"])
+    dados = json.loads(r.stdout) if r.stdout.strip() else {}
+    verifica(r.returncode == 0 and dados.get("destino", {}).get("url_final", "").endswith("/destino/ok"), "preparar: segue o redirecionamento", r.stdout[-200:])
+
+    r = rodar(PREPARAR, ["--imagem", str(p4x5), "--formato", "4x5", "--url", base + "/destino/erro"])
+    verifica(r.returncode == 2, "preparar: página que dá 404 bloqueia (código 2)", r.returncode)
+
+    r = rodar(PREPARAR, ["--imagem", str(p1x1), "--formato", "4x5", "--url", ok_url])
+    verifica(r.returncode == 2 and "dimensões diferentes" in r.stdout, "preparar: imagem do tamanho errado bloqueia (código 2)", r.stdout[-200:])
+
+    r = rodar(PREPARAR, ["--imagem", str(pasta / "nao-existe.png"), "--formato", "4x5", "--url", ok_url])
+    verifica(r.returncode == 2, "preparar: arquivo de imagem inexistente bloqueia")
+
+    r = rodar(PREPARAR, ["--url", ok_url + "?utm_source=outro", "--campanha", "C", "--anuncio", "A"])
+    dados = json.loads(r.stdout) if r.stdout.strip() else {}
+    verifica("utm_source=outro" in dados.get("url_com_utm", "") and "utm_source=facebook" not in dados.get("url_com_utm", "")
+             and any("utm_source" in a for a in dados.get("avisos", [])), "preparar: não sobrescreve UTM que já existe", dados.get("url_com_utm"))
+
+    r = rodar(PREPARAR, ["--url", "file:///etc/passwd"])
+    verifica(r.returncode != 0 and "http" in r.stderr, "preparar: recusa endereço que não é http ou https")
+
+    r = rodar(PREPARAR, ["--url", "http://127.0.0.1:1/nada", "--sem-rede"])
+    dados = json.loads(r.stdout) if r.stdout.strip() else {}
+    verifica(r.returncode == 0 and any("NÃO conferida" in a for a in dados.get("avisos", [])), "preparar: --sem-rede avisa que não conferiu a página")
+
+    r = rodar(PREPARAR, ["--url", "http://127.0.0.1:1/nada", "--tempo", "3"])
+    verifica(r.returncode == 2, "preparar: página que não abre bloqueia (código 2)")
+
+    r = rodar(PREPARAR, ["--url", ok_url, "--anuncio", "nome com espaço", "--sem-rede"])
+    verifica("espaços" in r.stdout, "preparar: avisa nome com espaços")
+
+
 def principal():
     servidor = falso.iniciar()
     base = "http://%s:%s" % servidor.server_address
     print("== insights.py")
     testar_insights(base)
+    print("== preparar.py")
+    testar_preparar(base)
     print("== render.py")
     testar_render()
     print("\n%s (%d falha(s), %d pulado(s))" % ("tudo certo" if not falhas else "COM FALHAS", falhas, puladas))

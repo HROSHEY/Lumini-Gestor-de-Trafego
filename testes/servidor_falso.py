@@ -54,11 +54,30 @@ class Manipulador(BaseHTTPRequestHandler):
 
     do_PUT = do_DELETE = do_POST
 
+    def destino(self, caminho):
+        """Páginas de destino de mentira para testar o preparar.py."""
+        if caminho == "/destino/ok":
+            corpo = b"<html><body>oferta</body></html>"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+        elif caminho == "/destino/redir":
+            self.send_response(302)
+            self.send_header("Location", "/destino/ok")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        else:
+            self.responder(404, {"erro": "página não encontrada"})
+
     def do_GET(self):
         caminho = urllib.parse.urlsplit(self.path)
         consulta = urllib.parse.parse_qs(caminho.query)
         if caminho.path == "/__log":
             return self.responder(200, LOG)
+        if caminho.path.startswith("/destino/"):
+            return self.destino(caminho.path)
         LOG.append({"metodo": "GET", "caminho": self.path, "auth": self.headers.get("Authorization", "")})
         conta = caminho.path.split("/")[2] if len(caminho.path.split("/")) > 2 else ""
         if conta == "act_333":
