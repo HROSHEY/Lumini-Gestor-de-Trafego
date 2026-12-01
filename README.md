@@ -1,6 +1,6 @@
 # Lumini Gestor de Tráfego
 
-> Três skills para um agente de IA trabalhar como gestor de tráfego da Meta Ads: **lê os números sem mexer na conta**, **cria variações de anúncio a partir do campeão** e **traduz ou refaz banners com texto nítido**.
+> Um **agente gestor de tráfego** para a Meta Ads. Ele **lê os números**, **cria variações de anúncio a partir do campeão**, **refaz banners com texto nítido** e, com o app da Meta configurado, **otimiza as campanhas** da sua conta. Tudo com aprovação sua antes de qualquer mudança que mexa em verba.
 
 **Para:** OpenBot, Claude Code e qualquer agente que aceite skills ou instruções personalizadas · **Idioma:** português
 
@@ -21,13 +21,15 @@
 - [Como as skills trabalham juntas](#como-as-skills-trabalham-juntas)
 - [Regras de segurança embutidas](#regras-de-segurança-embutidas)
 - [Requisitos](#requisitos)
-- [Passo 1: criar o token da Meta (somente leitura)](#passo-1-criar-o-token-da-meta-somente-leitura)
+- [Dois modos: analista e gestor](#dois-modos-analista-e-gestor)
+- [Passo 1: criar o app e o token da Meta](#passo-1-criar-o-app-e-o-token-da-meta)
 - [Passo 2: guardar o token com segurança](#passo-2-guardar-o-token-com-segurança)
 - [Passo 3: instalar as skills](#passo-3-instalar-as-skills)
 - [Primeiro uso](#primeiro-uso)
 - [Skill 1: Métricas da Meta Ads](#skill-1-métricas-da-meta-ads)
 - [Skill 2: Variações de anúncio](#skill-2-variações-de-anúncio)
 - [Skill 3: Tradução de banners](#skill-3-tradução-de-banners)
+- [Modo gestor: otimização de campanhas](#modo-gestor-otimização-de-campanhas)
 - [Fluxo de um dia de trabalho](#fluxo-de-um-dia-de-trabalho)
 - [Como adaptar ao seu negócio](#como-adaptar-ao-seu-negócio)
 - [Problemas comuns](#problemas-comuns)
@@ -61,6 +63,19 @@ As skills também funcionam em outros agentes. O passo a passo de cada um está 
 
 Cada skill é um único arquivo `SKILL.md`, em texto. Dá para ler inteiro em poucos minutos e editar do seu jeito.
 
+## Dois modos: analista e gestor
+
+O mesmo agente pode trabalhar em dois níveis, conforme a permissão do token que você der a ele:
+
+| | **Modo analista** | **Modo gestor** |
+|---|---|---|
+| O que faz | lê resultados, cria artes e copy, traduz banners | tudo do analista, e também **altera as campanhas** (pausar, ativar, ajustar orçamento, duplicar, criar) |
+| Permissão do token | `ads_read` | `ads_read` + `ads_management` |
+| Risco | baixo: não consegue mexer na conta | **mexe em dinheiro**: use as regras do [modo gestor](#modo-gestor-otimização-de-campanhas) |
+| Recomendado para | começar e testar | quando você já confia nas análises do agente |
+
+O jeito completo de usar este repositório é o **modo gestor**: o agente analisa, propõe, você aprova e ele executa.
+
 ## Como as skills trabalham juntas
 
 ```
@@ -84,7 +99,7 @@ Estas regras já estão escritas nas skills:
 
 | Regra | Onde |
 |---|---|
-| Só lê a conta. Não cria, pausa, edita nem arquiva nada sem pedido explícito | Métricas |
+| No modo analista, só lê a conta. No modo gestor, só cria, pausa ou edita com pedido explícito e aprovação | Métricas e modo gestor |
 | O token nunca é impresso, repetido no chat nem gravado em arquivo | Métricas e Variações |
 | Código roda em diretório temporário e com `python3 -I` (modo isolado) | Métricas |
 | A página de vendas é lida sem executar scripts | Variações |
@@ -99,7 +114,8 @@ Estas regras já estão escritas nas skills:
 |---|---|---|
 | Agente de IA com acesso a terminal | rodar `curl` e Python | Métricas e Variações |
 | Python 3 | processar os dados da API | Métricas e Variações |
-| Token de acesso da Meta com permissão de leitura | consultar os insights | Métricas e Variações |
+| App da Meta (modo gestor) | gerar o token de gestão e usar o MCP de anúncios | Modo gestor |
+| Token de acesso da Meta (leitura ou gestão) | consultar os insights e, no modo gestor, alterar campanhas | Métricas, Variações e modo gestor |
 | Chromium via Playwright | renderizar artes e banners | Variações e Banners |
 | Capacidade de ler imagens | o agente conferir o PNG gerado | Variações e Banners |
 | Acesso ao navegador ou à web | abrir a página de vendas e o checkout | Variações |
@@ -110,17 +126,42 @@ Para instalar o Chromium do Playwright:
 npx playwright install chromium
 ```
 
-## Passo 1: criar o token da Meta (somente leitura)
+## Passo 1: criar o app e o token da Meta
 
-A recomendação é usar um **usuário do sistema** (System User) com permissão só de leitura, em vez do seu login pessoal. Assim, mesmo que o token vaze, ninguém consegue alterar suas campanhas.
+O agente fala com a Meta por um **token de usuário do sistema** (System User), gerado a partir de um **app** da Meta. Você faz isto uma vez.
 
-1. Abra as **Configurações do negócio** no Gerenciador de Negócios da Meta.
+> Os nomes dos menus mudam de tempos em tempos. Se algo não estiver igual, siga a documentação atual da Meta sobre "criar app", "usuários do sistema" e "tokens de acesso".
+
+### 1.1 Criar o app
+
+1. Acesse [developers.facebook.com](https://developers.facebook.com) com a conta que administra o seu negócio.
+2. Vá em **Meus apps → Criar app**.
+3. Escolha o tipo de app voltado a **negócios** e dê um nome, por exemplo "Lumini Gestor".
+4. **Vincule o app ao portfólio empresarial** (Gerenciador de Negócios) que é dono da conta de anúncios. Sem esse vínculo, o token não enxerga a conta.
+
+### 1.2 Criar o usuário do sistema
+
+1. Abra as **Configurações do negócio** no Gerenciador de Negócios.
 2. Vá em **Usuários → Usuários do sistema** e crie um usuário.
-3. Em **Adicionar ativos**, atribua a conta de anúncios ao usuário com acesso apenas para **ver o desempenho**.
-4. Clique em **Gerar token**, escolha o aplicativo e marque só a permissão **`ads_read`**.
-5. Copie o token e guarde no próximo passo.
+3. Em **Adicionar ativos**, atribua a conta de anúncios ao usuário:
+   - **modo analista:** acesso apenas para **ver o desempenho**;
+   - **modo gestor:** acesso para **gerenciar campanhas**.
 
-> Os nomes dos menus mudam de tempos em tempos. Se algo não estiver igual, procure pela documentação atual da Meta sobre "usuários do sistema" e "tokens de acesso".
+### 1.3 Gerar o token
+
+1. No usuário do sistema, clique em **Gerar token** e escolha o app criado.
+2. Marque as permissões:
+   - **modo analista:** só `ads_read`;
+   - **modo gestor:** `ads_read` e `ads_management`.
+3. Copie o token e guarde no próximo passo.
+
+> **Recomendo dois usuários do sistema:** um só de leitura (`ads_read`) para consultas do dia a dia e outro com gestão, que o agente usa apenas quando você manda alterar algo. Se o token de gestão vazar, o estrago é maior, e você pode revogá-lo sem perder o de leitura.
+
+### 1.4 Conectar ao MCP de anúncios da Meta (modo gestor)
+
+Para alterar campanhas, o agente pode usar o **servidor MCP de anúncios da Meta** (`https://mcp.facebook.com/ads`), autenticando com o token de gestão. No OpenBot, adicione-o como servidor MCP e informe o token guardado no cofre, seguindo a documentação do aplicativo. Com ele, o agente consegue, por exemplo, ativar e pausar, editar, duplicar e criar campanhas, conjuntos e anúncios.
+
+Se a Meta pedir mais algum passo para liberar esse uso (como verificação do negócio ou revisão do app), siga a orientação dela.
 
 ## Passo 2: guardar o token com segurança
 
@@ -135,7 +176,7 @@ As skills esperam o token em uma variável chamada **`META_SYSTEM_USER_TOKEN`**.
 
 ### Opção A: OpenBot
 
-1. Crie um agente chamado **Lumini Gestor de Tráfego**.
+1. Crie um agente chamado **Lumini Gestor de Tráfego**, que é o seu gestor de tráfego.
 2. Ative o acesso a terminal e a navegador para ele.
 3. Para cada skill, abra o `SKILL.md`, copie o conteúdo e peça ao agente: **"Salve isto como uma skill"**, colando o texto.
 
@@ -264,12 +305,52 @@ Traduza este banner de checkout para o espanhol, em 1200x360.
 Troque o preço do banner e mantenha o resto igual.
 ```
 
+## Modo gestor: otimização de campanhas
+
+Com o token de gestão e o MCP conectados, o agente deixa de só relatar e passa a **cuidar das campanhas**.
+
+**O que ele pode fazer** (sempre com você pedindo e aprovando):
+
+- encontrar anúncios que gastam sem vender e propor pausar;
+- propor aumentar ou reduzir orçamento, com base no custo por venda;
+- duplicar o anúncio campeão para testar variações;
+- criar campanhas, conjuntos e anúncios quando você pedir;
+- aplicar a mudança aprovada e dizer exatamente o que foi alterado.
+
+**Regras para trabalhar com segurança:**
+
+| # | Regra | Por quê |
+|---|---|---|
+| 1 | O agente propõe, você aprova e só então ele executa | alterações afetam a verba |
+| 2 | Uma mudança por vez | assim dá para saber o que causou o resultado |
+| 3 | Não cortar anúncio com poucos dados | evita matar um anúncio bom cedo demais |
+| 4 | Confirmar as vendas na sua plataforma de checkout | a Meta costuma contar compra em duplicidade |
+| 5 | Não criar nada na conta por iniciativa própria (campanhas, conversões, públicos) | você controla o que existe na sua conta |
+| 6 | Anotar o que mudou, com antes e depois | permite desfazer e aprender |
+| 7 | Definir um limite de gasto na própria conta de anúncios | rede de proteção independente do agente |
+
+As regras 2, 3 e 4 já estão nas skills de métricas e variações. As demais são recomendações: escreva-as nas instruções do seu agente.
+
+**Exemplos de pedido:**
+
+```
+Analise os últimos 7 dias e me proponha otimizações. Não altere nada ainda.
+```
+```
+Aprovado: pause os anúncios 3 e 5 e me mostre o antes e depois.
+```
+```
+Duplique o anúncio campeão e crie uma variação só com um gancho novo no título.
+```
+
 ## Fluxo de um dia de trabalho
 
 | Quando | Skill | Pedido |
 |---|---|---|
 | Manhã | Métricas | "Resultado de ontem por posicionamento." |
-| Depois da análise | Variações | "Crie variações do campeão para o que mais vendeu." |
+| Depois da análise | Modo gestor | "Proponha otimizações. Não altere nada ainda." |
+| Aprovou as otimizações | Modo gestor | "Aprovado, aplique e me mostre o antes e depois." |
+| Quer testar criativos | Variações | "Crie variações do campeão para o que mais vendeu." |
 | Aprovou o plano | Variações | "Aprovado, pode gerar as artes e a copy." |
 | Vai vender em outro idioma | Banners | "Traduza o banner do checkout para o espanhol." |
 
@@ -294,16 +375,20 @@ Edite os `SKILL.md` conforme a sua realidade:
 | A Meta mostra mais vendas que a plataforma | é comum, porque a Meta duplica compras; a skill mostra os dois números |
 | Letras borradas no banner | o agente deve renderizar o molde HTML em PNG; peça para refazer |
 | Chromium não abre | rode `npx playwright install chromium` |
-| O agente quer editar a campanha | as skills dizem para só ler; lembre o agente da regra |
+| O agente quer editar a campanha sem você pedir | lembre a regra de pedir aprovação; no modo analista, use um token só com `ads_read` |
+| O agente não consegue alterar a campanha | o token precisa de `ads_management` e o usuário do sistema precisa de acesso para gerenciar a conta |
 | O agente pede o token no chat | não envie; configure como variável de ambiente ou cofre |
 
 ## Perguntas frequentes
 
 **Elas mexem nas minhas campanhas?**
-Não. As skills mandam apenas ler. Criar, pausar ou editar só acontece se você pedir de forma explícita.
+No modo analista, não: o token só lê. No modo gestor, o agente pode alterar campanhas, mas apenas quando você pede e aprova.
 
 **Preciso saber programar?**
-Não. Você configura o token uma vez e depois conversa com o agente.
+Não. Você cria o app e o token uma vez e depois conversa com o agente.
+
+**Preciso criar um app na Meta?**
+Sim, o token do usuário do sistema nasce de um app. Veja o [Passo 1](#passo-1-criar-o-app-e-o-token-da-meta).
 
 **O token fica no repositório?**
 Não, e nunca deve ficar. Aqui só existe o nome da variável.
@@ -320,6 +405,7 @@ Estas skills são para Meta Ads.
 - Respeite as políticas de publicidade da Meta e as leis aplicáveis.
 - Não há promessa de resultado, de vendas ou de lucro.
 - Revise o plano de testes antes de aprovar qualquer gasto.
+- No modo gestor, o agente mexe em dinheiro de verdade. Comece com orçamento baixo e limite de gasto na conta.
 
 ---
 
